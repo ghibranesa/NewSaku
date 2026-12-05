@@ -622,7 +622,8 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
   padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   width: 100%; max-width: 480px;
   transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  max-height: 90vh; overflow-y: auto; border: 1px solid var(--border);
+  max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
   box-shadow: 0 20px 60px rgba(13, 30, 20, 0.22);
 }
 .modal-overlay.open .modal-sheet { transform: translateY(0); }
@@ -667,7 +668,7 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 .history-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:0 0 12px; }
 .history-heading { display:flex; align-items:center; gap:8px; min-width:0; }
 .history-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.manual-content { display:flex; flex-direction:column; gap:14px; font-size:12.5px; line-height:1.65; color:var(--text-2); }
+.manual-content { display:flex; flex-direction:column; gap:14px; font-size:12.5px; line-height:1.65; color:var(--text-2); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .manual-content section { display:flex; flex-direction:column; gap:4px; }
 .developer-contact,.developer-support { padding:13px; border-radius:13px; }
 .developer-contact { background:var(--bg-muted); }
@@ -1322,10 +1323,16 @@ html.lenis.lenis-stopped { overflow: hidden; }
               <p class="setting-title">Tema Tampilan</p>
               <p class="setting-sub" id="theme-label">Mode Terang</p>
             </div>
-            <select class="input" id="theme-select" style="width:auto;font-size:12px;padding:6px 10px;" onchange="setTheme(this.value)">
-              <option value="light">Terang</option>
-              <option value="dark">Gelap</option>
-            </select>
+            <div class="theme-toggle" role="group" aria-label="Pilih tema tampilan">
+              <button type="button" class="theme-opt active" id="theme-btn-light" onclick="setTheme('light')">
+                <i data-lucide="sun" class="icon-sm"></i>
+                <span>Terang</span>
+              </button>
+              <button type="button" class="theme-opt" id="theme-btn-dark" onclick="setTheme('dark')">
+                <i data-lucide="moon" class="icon-sm"></i>
+                <span>Gelap</span>
+              </button>
+            </div>
           </div>
 
           <div class="setting-row">
@@ -1439,9 +1446,12 @@ html.lenis.lenis-stopped { overflow: hidden; }
         <input class="input font-bold" id="wm-name" type="text" placeholder="Contoh: BCA, SeaBank, Dompet Saku..." oninput="updateWalletPreviewCard()">
       </div>
 
-      <div class="field">
-        <label>Saldo Sekarang (Rp)</label>
+      <div class="field" id="wm-balance-field">
+        <label id="wm-balance-label">Saldo Awal (Rp)</label>
         <input class="input num font-bold text-teal" id="wm-balance" type="text" placeholder="0" inputmode="numeric" style="font-size:18px;" oninput="formatInputCurrency(this); updateWalletPreviewCard()">
+        <p class="text-xs text-muted" id="wm-balance-hint" style="margin-top:6px;line-height:1.45;">
+          Pastikan nominalnya sudah benar karena setelah disimpan saldo tidak bisa diedit langsung. Jika salah atau lupa, hapus dompet lalu buat ulang, atau catat mutasi lewat menu <b>Catat</b>.
+        </p>
       </div>
 
       <div class="field" id="wm-custom-color-field" style="display:none;">
@@ -1842,6 +1852,10 @@ const openModal = id => { document.getElementById(id).classList.add('open'); syn
 const closeModal = id => { document.getElementById(id).classList.remove('open'); syncScrollLock(); };
 document.querySelectorAll('.modal-overlay').forEach(el => {
   el.addEventListener('click', e => { if (e.target === el) { el.classList.remove('open'); syncScrollLock(); } });
+});
+document.querySelectorAll('.modal-sheet').forEach(sheet => {
+  sheet.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+  sheet.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
 });
 
 function openManualModal() { openModal('manual-modal'); }
@@ -2647,6 +2661,9 @@ function openWalletModal(id = null) {
     document.getElementById('wallet-modal-title').textContent = 'Edit Dompet';
     document.getElementById('wm-name').value = w.name || '';
     document.getElementById('wm-balance').value = w.balance ? Math.abs(w.balance).toLocaleString('id-ID') : '0';
+    document.getElementById('wm-balance').disabled = true;
+    document.getElementById('wm-balance-label').textContent = 'Saldo Tersimpan (Terkunci)';
+    document.getElementById('wm-balance-hint').innerHTML = 'Saldo dompet tidak bisa diedit langsung. Untuk menambah/mengurangi saldo gunakan menu <b>Catat</b>, atau hapus dompet lalu buat ulang jika salah/lupa.';
     document.getElementById('wm-custom-color-field').style.display = preset.id === 'custom' ? 'flex' : 'none';
     document.getElementById('btn-delete-wallet').style.display = state.wallets.length > 1 ? 'inline-flex' : 'none';
     updateWalletPreviewCard();
@@ -2658,6 +2675,9 @@ function openWalletModal(id = null) {
     document.getElementById('wm-search').value = '';
     document.getElementById('wm-name').value = '';
     document.getElementById('wm-balance').value = '';
+    document.getElementById('wm-balance').disabled = false;
+    document.getElementById('wm-balance-label').textContent = 'Saldo Awal (Rp)';
+    document.getElementById('wm-balance-hint').innerHTML = 'Pastikan nominalnya sudah benar karena setelah disimpan saldo tidak bisa diedit langsung. Jika salah atau lupa, hapus dompet lalu buat ulang, atau catat mutasi lewat menu <b>Catat</b>.';
     document.getElementById('btn-delete-wallet').style.display = 'none';
     renderWalletPresets();
     goWalletStep(1);
@@ -2679,7 +2699,6 @@ function saveWallet() {
     const w = state.wallets.find(x => x.id === editWalletId);
     if (w) {
       w.name = name;
-      w.balance = balance;
       w.presetId = preset ? preset.id : 'custom';
       w.type = type;
       w.color = color;
@@ -3574,10 +3593,7 @@ function renderPengaturan() {
   document.getElementById('set-name').textContent = name;
   document.getElementById('set-name-preview').textContent = name;
   document.getElementById('set-avatar').textContent = name[0]?.toUpperCase() || '?';
-  const themeSel = document.getElementById('theme-select');
-  if (themeSel) themeSel.value = state.theme || 'light';
-  const themeLabel = document.getElementById('theme-label');
-  if (themeLabel) themeLabel.textContent = (state.theme === 'dark') ? 'Mode Gelap' : 'Mode Terang';
+  syncThemeUI(state.theme || 'light');
 }
 
 function openNameModal() {
@@ -3596,11 +3612,19 @@ function saveName() {
   toast('Nama diperbarui!');
 }
 
+function syncThemeUI(theme) {
+  const isDark = theme === 'dark';
+  const label = document.getElementById('theme-label');
+  if (label) label.textContent = isDark ? 'Mode Gelap' : 'Mode Terang';
+  document.getElementById('theme-btn-light')?.classList.toggle('active', !isDark);
+  document.getElementById('theme-btn-dark')?.classList.toggle('active', isDark);
+}
+
 function setTheme(val) {
-  state.theme = val || 'light';
+  state.theme = val === 'dark' ? 'dark' : 'light';
   if (state.theme === 'dark') document.documentElement.dataset.theme = 'dark';
   else delete document.documentElement.dataset.theme;
-  document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Mode Gelap' : 'Mode Terang';
+  syncThemeUI(state.theme);
   saveState();
 }
 
@@ -3708,8 +3732,6 @@ function importDataFromOnboard(e) {
 (async function init() {
   await loadState();
   setTheme(state.theme || 'light');
-  const themeSel = document.getElementById('theme-select');
-  if (themeSel) themeSel.value = state.theme || 'light';
 
   if (state.user) {
     document.getElementById('onboarding').style.display = 'none';
