@@ -1255,7 +1255,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
               </button>
               <button class="btn btn-xs btn-secondary" onclick="printHistoryPDF()">
                 <i data-lucide="printer" class="icon-sm"></i>
-                <span>Print PDF</span>
+                <span>PDF</span>
               </button>
             </div>
           </div>
@@ -3486,7 +3486,7 @@ function printVariancePDF() {
   if (!win) { toast('Izinkan popup browser untuk print PDF!'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rencana vs Kenyataan - ${monthName}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f7a5f;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}</style>
-    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:#0d5c47;color:#fff;font-weight:bold;">S</span><strong style="font-size:16px;color:#0d5c47;">Saku — Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Rencana vs Kenyataan — ${monthName}</h2>
+    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku — Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Rencana vs Kenyataan — ${escapeHTML(monthName)}</h2>
     <p>Total Rencana: <b>${fmt(totalPlan)}</b> | Realisasi: <b>${fmt(totalSpent)}</b> | Sisa: <b>${fmtSigned(totalPlan - totalSpent)}</b></p>
     <table><thead><tr><th>Pos</th><th style="text-align:right">Rencana</th><th style="text-align:right">Realisasi</th><th style="text-align:right">Sisa</th><th style="text-align:center">Status</th></tr></thead><tbody>${rows}</tbody></table>
     <script>window.onload = function(){ window.focus(); window.print(); };<\/script>
@@ -3494,7 +3494,7 @@ function printVariancePDF() {
   win.document.close();
 }
 
-function exportHistoryCSV() {
+function getFilteredHistoryTransactions() {
   const selectedMonth = document.getElementById('stat-month-select').value;
   const query         = (document.getElementById('history-search').value || '').trim().toLowerCase();
   const typeFilter    = document.getElementById('history-type-filter').value;
@@ -3511,8 +3511,13 @@ function exportHistoryCSV() {
     });
   }
 
+  list.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : String(b.id).localeCompare(String(a.id)));
+  return { list, selectedMonth, query, typeFilter, catFilter };
+}
+
+function exportHistoryCSV() {
+  const { list, selectedMonth } = getFilteredHistoryTransactions();
   if (!list.length) { toast('Tidak ada transaksi untuk diexport!'); return; }
-  list.sort((a, b) => b.date.localeCompare(a.date));
 
   const escCSV = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const header = ['No', 'Tanggal', 'Tipe', 'Kategori', 'Pos / Rute', 'Dompet', 'Keterangan', 'Nominal'];
@@ -3539,10 +3544,7 @@ function exportHistoryCSV() {
 }
 
 function printHistoryPDF() {
-  const ym = document.getElementById('stat-month-select').value;
-  const list = state.transactions
-    .filter(t => !ym || monthKey(t.date) === ym)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const { list, selectedMonth: ym } = getFilteredHistoryTransactions();
   if (!list.length) { toast('Tidak ada transaksi untuk dicetak!'); return; }
 
   const totalOut = list.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
@@ -3556,14 +3558,14 @@ function printHistoryPDF() {
 
   const win = window.open('', '_blank');
   if (!win) { toast('Izinkan popup browser untuk print PDF!'); return; }
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Riwayat Transaksi ${ym || 'Semua Waktu'}</title>
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Riwayat Transaksi ${escapeHTML(ym || 'Semua Waktu')}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0d5c47;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}</style>
-    </head><body><h2>Riwayat Transaksi — ${ym || 'Semua Waktu'}</h2>
+    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku — Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Riwayat Transaksi — ${escapeHTML(ym || 'Semua Waktu')}</h2>
     <p>Total Masuk: <b>${fmt(totalIn)}</b> | Total Keluar: <b>${fmt(totalOut)}</b></p>
     <table><thead><tr><th>#</th><th>Tanggal</th><th>Tipe</th><th>Keterangan</th><th>Detail</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${rows}</tbody></table>
+    <script>window.onload = function(){ window.focus(); window.print(); };<\/script>
     </body></html>`);
   win.document.close();
-  setTimeout(() => win.print(), 300);
 }
 
 // ── Pengaturan, Theme, Backup & Restore (v1 + v2 Compatible) ──
