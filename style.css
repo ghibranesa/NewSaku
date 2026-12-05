@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════════════════════
+   SAKU — Landing Page Design System (style.css)
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --teal-600: #0a4636;
+  --teal-500: #0f7a5f;
+  --teal-400: #12a87f;
+  --teal-300: #2dcfa0;
+
+  /* Light Mode Base Tokens */
+  --bg-base:  #f4faf7;
+  --bg-card:  rgba(255, 255, 255, 0.72);
+  --border:   rgba(15, 122, 95, 0.18);
+
+  --text-primary:   #0d1e14;
+  --text-secondary: #2d4e3e;
+  --text-muted:     #5a7a6a;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  --font: 'Inter', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .hero-title {
+  font-family: var(--font-display);
+}
+
+/* Mockup phone internal dark variables */
+.mockup-phone {
+  --bg-base:        #0b1713;
+  --bg-card:        rgba(255, 255, 255, 0.06);
+  --border:         rgba(255, 255, 255, 0.10);
+  --text-primary:   #f0fdf4;
+  --text-secondary: #cbd5e1;
+  --text-muted:     #94a3b8;
+}
+
+/* Fallback CSS Reveal Animations (Active ONLY when GSAP is NOT loaded) */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html:not(.has-gsap) .fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html:not(.has-gsap) .fade-up-delay-1 {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+html:not(.has-gsap) .fade-up-delay-2 {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+html:not(.has-gsap) .fade-up-delay-3 {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+/* Lenis integration: avoid native smooth-scroll competing with its animation loop. */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis.lenis-stopped { overflow: hidden; }

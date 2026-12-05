@@ -1,0 +1,19 @@
+{
+  "name": "Saku — Atur Keuangan, Raih Impian",
+  "short_name": "Saku",
+  "description": "Aplikasi pencatat keuangan pribadi, multi-dompet, dan perencanaan anggaran offline.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#e8f5ee",
+  "theme_color": "#0d5c47",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
