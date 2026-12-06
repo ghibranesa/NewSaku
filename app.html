@@ -783,8 +783,8 @@ html.lenis.lenis-stopped { overflow: hidden; }
 
     <div style="margin-top:24px;text-align:left;">
       <div class="field">
-        <label style="text-align:center;">Nama Panggilan Kamu</label>
-        <input class="input" id="onboard-name" type="text" placeholder="Ketik nama kamu di sini..." style="font-size:15px;font-weight:600;text-align:center;padding:12px;" onkeydown="if(event.key==='Enter') finishOnboard()">
+        <label style="text-align:center;">Nama Panggilanmu</label>
+        <input class="input" id="onboard-name" type="text" placeholder="Ketik namamu di sini..." style="font-size:15px;font-weight:600;text-align:center;padding:12px;" onkeydown="if(event.key==='Enter') finishOnboard()">
       </div>
       <button class="btn btn-primary btn-full mt-12" style="padding:13px 16px;font-size:14px;" onclick="finishOnboard()">
         <span>Mulai Atur Keuangan</span>
@@ -924,7 +924,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
             <div class="flex-between">
               <div>
                 <p class="text-base font-bold">Ringkasan Anggaran Bulan Ini</p>
-                <p class="text-xs text-muted mt-4">Status Rencana: <span id="home-health-badge" class="font-bold text-teal">Pas-Pasan</span></p>
+                <p class="text-xs text-muted mt-4">Status Rencana: <span id="home-health-badge" class="font-bold text-teal">Stabil</span></p>
               </div>
               <span id="home-budget-pct" class="chip chip-teal">0%</span>
             </div>
@@ -1060,7 +1060,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
             </div>
             <div class="flex-between mt-8">
               <span class="text-xs text-muted">Kesehatan Anggaran:</span>
-              <span id="plan-health-badge" class="chip">Pas-Pasan</span>
+              <span id="plan-health-badge" class="chip">Stabil</span>
             </div>
           </div>
 
@@ -1267,7 +1267,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
           <div class="flex-between" style="margin-bottom:10px;">
             <div>
               <p class="text-base font-bold">Rencana vs Kenyataan</p>
-              <p class="text-xs text-muted">Deteksi pos aman, pas limit, atau jebol</p>
+              <p class="text-xs text-muted">Deteksi pos aman, mendekati limit, atau melewati batas</p>
             </div>
             <button class="btn btn-xs btn-secondary" onclick="printVariancePDF()">
               <i data-lucide="printer" class="icon-sm"></i>
@@ -1517,7 +1517,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
     <div class="sheet-handle"></div>
     <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">Ubah Nama</h3>
     <div class="field">
-      <label>Nama Kamu</label>
+      <label>Nama Panggilanmu</label>
       <input class="input" id="nm-name" type="text" placeholder="Masukkan nama...">
     </div>
     <button class="btn btn-primary btn-full mt-16" onclick="saveName()">Simpan</button>
@@ -1943,15 +1943,16 @@ function updateGreeting() {
   const h = new Date().getHours();
   const g = h < 5 ? 'Selamat Malam' : h < 11 ? 'Selamat Pagi' : h < 15 ? 'Selamat Siang' : h < 18 ? 'Selamat Sore' : 'Selamat Malam';
   document.getElementById('greeting-time').textContent = g;
-  document.getElementById('greeting-name').textContent = `Halo, ${state.user || 'Kamu'}!`;
+  document.getElementById('greeting-name').textContent = `Halo, ${state.user || 'Pengguna'}!`;
 }
 
 function updateClock() {
   const el = document.getElementById('home-clock');
   if (!el) return;
   const now = new Date();
-  const tgl = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-  const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const opts = { timeZone: 'Asia/Jakarta' };
+  const tgl = now.toLocaleDateString('id-ID', { ...opts, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  const jam = now.toLocaleTimeString('id-ID', { ...opts, hour: '2-digit', minute: '2-digit' });
   el.textContent = `${tgl} · ${jam} WIB`;
 }
 setInterval(updateClock, 1000);
@@ -2147,15 +2148,15 @@ function updatePlanCalculations() {
   if (remainingFree < 0) {
     remEl.className = 'num font-bold text-red';
     badge.className = 'chip chip-red';
-    badge.textContent = 'Bocor Halus';
+    badge.textContent = 'Defisit';
   } else if (remainingFree === 0) {
     remEl.className = 'num font-bold';
     badge.className = 'chip';
-    badge.textContent = 'Pas-Pasan';
+    badge.textContent = 'Stabil';
   } else {
     remEl.className = 'num font-bold text-green';
     badge.className = 'chip chip-green';
-    badge.textContent = 'Aman Banget';
+    badge.textContent = 'Sehat';
   }
 
   const months = state.years * 12;
@@ -3037,7 +3038,7 @@ function renderHome() {
   remEl.className = 'num text-sm font-bold ' + (remPlan < 0 ? 'text-red' : 'text-green');
 
   const healthEl = document.getElementById('home-health-badge');
-  healthEl.textContent = remainingFree < 0 ? 'Bocor Halus' : remainingFree === 0 ? 'Pas-Pasan' : 'Aman Banget';
+  healthEl.textContent = remainingFree < 0 ? 'Defisit' : remainingFree === 0 ? 'Stabil' : 'Sehat';
   healthEl.className = 'font-bold ' + (remainingFree < 0 ? 'text-red' : remainingFree === 0 ? 'text-muted' : 'text-green');
 
   const recent = [...state.transactions]
@@ -3080,7 +3081,7 @@ function renderSmartAlerts(mon) {
           <div style="display:flex;align-items:center;gap:9px;">
             <i data-lucide="alert-triangle" class="icon-sm text-red"></i>
             <p class="text-xs" style="color:var(--text-1);line-height:1.45;">
-              <b class="text-red">Pos Jebol:</b> ${escapeHTML(jebolItems.join(', '))} sudah melewati batas anggaran bulan ini.
+              <b class="text-red">Pos Melewati Batas:</b> ${escapeHTML(jebolItems.join(', '))} sudah melewati anggaran bulan ini.
             </p>
           </div>
           <button class="btn btn-xs btn-danger" onclick="showScreen('statistik')">Cek</button>
@@ -3113,7 +3114,7 @@ function renderSmartAlerts(mon) {
           <div style="display:flex;align-items:center;gap:9px;">
             <i data-lucide="shield-alert" class="icon-sm" style="color:var(--blue);"></i>
             <p class="text-xs" style="color:var(--text-1);line-height:1.45;">
-              <b>Amankan Datamu:</b> ${lastBackup ? `Terakhir backup ${daysSince} hari lalu.` : 'Kamu belum pernah backup data ke JSON.'}
+              <b>Amankan Datamu:</b> ${lastBackup ? `Terakhir backup ${daysSince} hari lalu.` : 'Belum ada data yang pernah dicadangkan ke JSON.'}
             </p>
           </div>
           <div style="display:flex;gap:5px;flex-shrink:0;">
@@ -3435,7 +3436,7 @@ function renderVarianceList(selectedMonth) {
       const pct  = plan > 0 ? Math.min(100, Math.round((spent / plan) * 100)) : (spent > 0 ? 100 : 0);
 
       let badge = `<span class="chip chip-green">Aman</span>`;
-      if (rem < 0) badge = `<span class="chip chip-red">Jebol</span>`;
+      if (rem < 0) badge = `<span class="chip chip-red">Terlampaui</span>`;
       else if (rem === 0 && plan > 0) badge = `<span class="chip chip-amber">Limit</span>`;
 
       html += `
@@ -3529,7 +3530,7 @@ function printVariancePDF() {
         <td style="text-align:right">${fmt(item.value)}</td>
         <td style="text-align:right">${fmt(spent)}</td>
         <td style="text-align:right">${fmtSigned(rem)}</td>
-        <td style="text-align:center">${rem < 0 ? 'Jebol' : (rem === 0 && item.value > 0 ? 'Limit' : 'Aman')}</td>
+        <td style="text-align:center">${rem < 0 ? 'Terlampaui' : (rem === 0 && item.value > 0 ? 'Limit' : 'Aman')}</td>
       </tr>`;
     });
   });
@@ -3750,7 +3751,7 @@ function confirmReset() {
 
 function finishOnboard() {
   const name = document.getElementById('onboard-name').value.trim();
-  if (!name) { toast('Masukkan nama kamu dulu!'); return; }
+  if (!name) { toast('Masukkan namamu dulu!'); return; }
   state.user = name;
   saveState();
   document.getElementById('onboarding').classList.add('hidden');

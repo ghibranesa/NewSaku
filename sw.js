@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-pwa-v2';
+const CACHE_NAME = 'saku-pwa-v2.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -56,7 +56,13 @@ self.addEventListener('fetch', event => {
         return response;
       }).catch(() => {
         if (cached) return cached;
-        if (event.request.mode === 'navigate') return caches.match('./app.html');
+        if (event.request.mode === 'navigate') {
+          const url = new URL(event.request.url);
+          if (url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
+            return caches.match('./index.html') || caches.match('./app.html');
+          }
+          return caches.match('./app.html');
+        }
         return new Response('', { status: 503, statusText: 'Offline' });
       });
 
