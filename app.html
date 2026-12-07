@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Saku">
 <meta name="theme-color" content="#0d5c47">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Saku — Atur Keuangan, Raih Impian</title>
+<title>Saku &mdash; Atur Keuangan, Raih Impian</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
@@ -153,7 +153,7 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
   transform: translateX(-50%);
   width: calc(100% - 28px);
   max-width: 430px;
-  height: 66px;
+  height: 76px;
   background: var(--bg-glass-strong);
   backdrop-filter: blur(24px) saturate(1.8);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
@@ -230,8 +230,8 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 .nav-item span { transition: transform .24s ease, opacity .24s ease; }
 .nav-item.active span { transform: translateY(-1px); }
 .nav-add-btn {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: var(--grad-add);
   color: #fff;
@@ -239,7 +239,7 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 22px rgba(15, 122, 95, 0.34), 0 0 0 5px rgba(255,255,255,.42), inset 0 1px 0 rgba(255,255,255,.45);
-  margin-top: -14px;
+  margin-top: -18px;
   border: 3px solid rgba(255,255,255,.88);
   transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
 }
@@ -390,7 +390,8 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 .btn-danger { background: rgba(239, 68, 68, 0.10); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); }
 .btn-amber { background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.30); }
 .btn-sm { padding: 8px 12px; font-size: 12px; }
-.btn-xs { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+.btn-xs { padding: 6px 14px; font-size: 11.5px; border-radius: 8px; min-width: 68px; text-align: center; flex-shrink: 0; }
+.setting-row .btn-xs { height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 .btn-full { width: 100%; }
 
 /* ── Forms & Inputs ──────────────────────────────────────── */
@@ -677,12 +678,14 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
   border: 1px solid var(--border);
   gap: 2px;
   flex-shrink: 0;
+  height: 32px;
+  box-sizing: border-box;
 }
 .theme-opt {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: none;
   background: transparent;
@@ -1400,7 +1403,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
               <p class="setting-title">Restore Data (JSON)</p>
               <p class="setting-sub">Pulihkan dari file backup Saku lama (v1) maupun v2</p>
             </div>
-            <label class="btn btn-xs btn-secondary" style="cursor:pointer;">
+            <label class="btn btn-xs btn-secondary" style="cursor:pointer;box-sizing:border-box;line-height:normal;">
               <span>Restore</span>
               <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)">
             </label>
@@ -1940,7 +1943,8 @@ function switchPlanWalletTab(tab) {
 
 // ── Greeting, Clock, Kurs ────────────────────────────────
 function updateGreeting() {
-  const h = new Date().getHours();
+  const wibDate = new Date(new Date().getTime() + (7 * 60 + new Date().getTimezoneOffset()) * 60000);
+  const h = wibDate.getHours();
   const g = h < 5 ? 'Selamat Malam' : h < 11 ? 'Selamat Pagi' : h < 15 ? 'Selamat Siang' : h < 18 ? 'Selamat Sore' : 'Selamat Malam';
   document.getElementById('greeting-time').textContent = g;
   document.getElementById('greeting-name').textContent = `Halo, ${state.user || 'Pengguna'}!`;
@@ -2919,7 +2923,7 @@ function applyQuickTemplate(catId, itemId, amount, name) {
 
   const noteInput = document.getElementById('tx-note');
   if (!noteInput.value.trim()) noteInput.value = name;
-  toast(`Template "${name}" terisi — cek dompet lalu klik Simpan!`);
+  toast(`Template "${name}" terisi, cek dompet lalu klik Simpan!`);
 }
 
 function renderCatatForm() {
@@ -3391,8 +3395,9 @@ function renderBarChart() {
     });
   } else {
     const n = parseInt(mode, 10);
+    const wibNow = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
     for (let i = n - 1; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const d = new Date(wibNow.getFullYear(), wibNow.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const label = d.toLocaleDateString('id-ID', { month: 'short' });
       const total = state.transactions
