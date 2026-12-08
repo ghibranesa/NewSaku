@@ -4104,9 +4104,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (!screen) return;
     const targets = screen.querySelectorAll('.page-header, .card, .section-title, .wallet-list-heading');
     gsap.killTweensOf(targets);
+    // Reset dulu agar elemen tidak terjebak invisible jika animasi sebelumnya di-interrupt
+    gsap.set(targets, { clearProps: 'all' });
     gsap.fromTo(targets,
       { autoAlpha: 0, y: 16 },
-      { autoAlpha: 1, y: 0, duration: 0.48, stagger: 0.045, ease: 'power2.out', clearProps: 'transform' }
+      { autoAlpha: 1, y: 0, duration: 0.48, stagger: 0.045, ease: 'power2.out', clearProps: 'all' }
     );
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
