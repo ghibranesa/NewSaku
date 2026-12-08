@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Saku">
 <meta name="theme-color" content="#0d5c47">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Saku &mdash; Atur Keuangan, Raih Impian</title>
+<title>Saku: Atur Keuangan, Raih Impian</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
@@ -20,7 +20,7 @@
 
 <style>
 /* ═══════════════════════════════════════════════════════════
-   SAKU v2 — Glassmorphism & Responsive Multi-Layout System
+   SAKU v2 | Glassmorphism & Responsive Multi-Layout System
    Palet: Mint & Teal (Saku v1) | Font: Space Grotesk + Inter
    ═══════════════════════════════════════════════════════════ */
 :root {
@@ -441,9 +441,60 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 }
 .tab-btn.active { background: var(--bg-glass-strong); color: var(--teal-500); font-weight: 700; box-shadow: 0 2px 8px rgba(13, 92, 71, 0.08); }
 
+/* ── Catat tab fields fade transition ─────────── */
+.tx-type-field {
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.tx-type-field.fade-out {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+.tx-type-field.fade-in {
+  animation: fadeFieldIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes fadeFieldIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* ── Smooth sliding tab panels (Rencana / Dompet) ─── */
+.plan-tab-wrap {
+  position: relative;
+  overflow: hidden;
+}
+.plan-panel {
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.plan-panel.slide-out-left  { opacity: 0; transform: translateX(-28px); pointer-events: none; position: absolute; top: 0; left: 0; right: 0; }
+.plan-panel.slide-out-right { opacity: 0; transform: translateX(28px);  pointer-events: none; position: absolute; top: 0; left: 0; right: 0; }
+.plan-panel.slide-in-left   { opacity: 0; transform: translateX(-28px); }
+.plan-panel.slide-in-right  { opacity: 0; transform: translateX(28px);  }
+.plan-panel.slide-active    { opacity: 1; transform: translateX(0);     }
+
 /* ── Lists, Wallets & Planner Items ──────────────────────── */
 .tx-item { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: opacity 0.15s; }
 .tx-item:hover { opacity: 0.85; }
+.tx-date-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tx-date-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
 .tx-item:last-child { border-bottom: none; }
 .tx-icon { width: 38px; height: 38px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .tx-info { flex: 1; min-width: 0; }
@@ -873,7 +924,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
         <div style="display:flex;align-items:center;">
           <div class="chip num" style="gap:6px;width:100%;justify-content:center;padding:6px 12px;">
             <i data-lucide="calendar-clock" class="icon-sm text-teal"></i>
-            <span id="home-clock">—</span>
+            <span id="home-clock">...</span>
           </div>
         </div>
       </div>
@@ -1003,8 +1054,8 @@ html.lenis.lenis-stopped { overflow: hidden; }
       </div>
 
       <!-- SUB-VIEW A: RENCANA KEUANGAN & PROYEKSI IMPIAN -->
-      <div id="panel-rencana" class="grid-planner">
-        <!-- Kolom Kiri: Kategori & Pos Anggaran -->
+      <div class="plan-tab-wrap">
+      <div id="panel-rencana" class="grid-planner plan-panel slide-active">
         <div>
           <div id="plan-lock-banner" class="card" style="display:none;background:rgba(99,102,241,0.08);border-color:rgba(99,102,241,0.28);margin-bottom:12px;">
             <div class="flex-between gap-8">
@@ -1096,8 +1147,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       </div>
 
       <!-- SUB-VIEW B: MULTI-DOMPET -->
-      <div id="panel-dompet" style="display:none;">
-        <div class="grid-home">
+      <div id="panel-dompet" class="plan-panel slide-in-right" style="display:none;">
           <div>
             <div class="balance-card">
               <p style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(45,207,160,0.85);">Total Semua Saldo</p>
@@ -1118,7 +1168,8 @@ html.lenis.lenis-stopped { overflow: hidden; }
           </div>
         </div>
       </div>
-    </div>
+      </div>
+      </div><!-- /plan-tab-wrap -->
 
     <!-- ══ SCREEN 3: CATAT TRANSAKSI ════════════════════════ -->
     <div id="screen-catat" class="screen">
@@ -1213,25 +1264,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
         </div>
       </div>
 
-      <!-- Summary Bulan Terpilih -->
-      <div style="display:flex;gap:10px;">
-        <div class="stat-tile">
-          <div class="flex-between">
-            <p class="text-xs text-muted">Total Keluar</p>
-            <i data-lucide="arrow-up-right" class="icon-sm text-red"></i>
-          </div>
-          <p class="num text-lg font-bold mt-4 text-red" id="stat-total-out">Rp 0</p>
-        </div>
-        <div class="stat-tile">
-          <div class="flex-between">
-            <p class="text-xs text-muted">Total Masuk</p>
-            <i data-lucide="arrow-down-left" class="icon-sm text-green"></i>
-          </div>
-          <p class="num text-lg font-bold mt-4 text-green" id="stat-total-in">Rp 0</p>
-        </div>
-      </div>
-
-      <!-- Bar Chart Tren Pengeluaran -->
+<!-- Bar Chart Tren Pengeluaran -->
       <div class="card mt-12">
         <div class="flex-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
           <p class="text-base font-bold">Tren Pengeluaran</p>
@@ -1263,7 +1296,25 @@ html.lenis.lenis-stopped { overflow: hidden; }
         <div class="bar-chart" id="stat-bar-chart"></div>
       </div>
 
-      <!-- Grid 2 Kolom Desktop: Rencana vs Kenyataan + Riwayat Transaksi -->
+<!-- Summary Bulan Terpilih -->
+      <div style="display:flex;gap:10px;">
+        <div class="stat-tile">
+          <div class="flex-between">
+            <p class="text-xs text-muted">Total Keluar</p>
+            <i data-lucide="arrow-up-right" class="icon-sm text-red"></i>
+          </div>
+          <p class="num text-lg font-bold mt-4 text-red" id="stat-total-out">Rp 0</p>
+        </div>
+        <div class="stat-tile">
+          <div class="flex-between">
+            <p class="text-xs text-muted">Total Masuk</p>
+            <i data-lucide="arrow-down-left" class="icon-sm text-green"></i>
+          </div>
+          <p class="num text-lg font-bold mt-4 text-green" id="stat-total-in">Rp 0</p>
+        </div>
+      </div>
+
+<!-- Grid 2 Kolom Desktop: Rencana vs Kenyataan + Riwayat Transaksi -->
       <div class="grid-analisis mt-12">
         <!-- Rencana vs Kenyataan -->
         <div class="card">
@@ -1322,6 +1373,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       </div>
     </div>
 
+
     <!-- ══ SCREEN 5: PENGATURAN ═════════════════════════════ -->
     <div id="screen-pengaturan" class="screen">
       <div class="catat-container">
@@ -1330,10 +1382,16 @@ html.lenis.lenis-stopped { overflow: hidden; }
         </div>
 
         <div class="card" style="text-align:center;padding:22px;">
-          <div style="width:62px;height:62px;background:var(--grad-main);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 8px 20px rgba(15,122,95,0.25);">
-            <span class="font-display" id="set-avatar" style="font-size:24px;font-weight:800;color:#fff;"></span>
+          <div style="position:relative;width:72px;margin:0 auto 10px;cursor:pointer;" onclick="openAvatarModal()" title="Ubah foto & nama">
+            <div id="set-avatar-wrap" style="width:72px;height:72px;background:var(--grad-main);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,122,95,0.25);overflow:hidden;">
+              <span class="font-display" id="set-avatar" style="font-size:28px;font-weight:800;color:#fff;"></span>
+              <img id="set-avatar-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;">
+            </div>
+            <div style="position:absolute;bottom:0;right:0;width:24px;height:24px;background:var(--teal-500);border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-card);box-shadow:0 2px 6px rgba(0,0,0,0.18);">
+              <i data-lucide="pencil" style="width:12px;height:12px;color:#fff;"></i>
+            </div>
           </div>
-          <p class="text-lg font-bold font-display" id="set-name">—</p>
+          <p class="text-lg font-bold font-display" id="set-name" style="cursor:pointer;" onclick="openAvatarModal()">-</p>
           <p class="text-xs text-muted mt-4">Penyimpanan: IndexedDB + LocalStorage (Offline)</p>
           <a href="index.html" class="btn btn-xs btn-secondary mt-12" style="text-decoration:none;">
             <i data-lucide="arrow-left" class="icon-sm"></i>
@@ -1342,17 +1400,6 @@ html.lenis.lenis-stopped { overflow: hidden; }
         </div>
 
         <div class="card mt-12" style="padding:4px 18px;">
-          <div class="setting-row">
-            <div class="setting-icon" style="background:rgba(15,122,95,0.12);color:var(--teal-500);">
-              <i data-lucide="user"></i>
-            </div>
-            <div class="setting-info">
-              <p class="setting-title">Ubah Nama</p>
-              <p class="setting-sub" id="set-name-preview">—</p>
-            </div>
-            <button class="btn btn-xs btn-secondary" onclick="openNameModal()">Ubah</button>
-          </div>
-
           <div class="setting-row">
             <div class="setting-icon" style="background:rgba(245,158,11,0.12);color:var(--amber);">
               <i data-lucide="sun-moon"></i>
@@ -1528,6 +1575,36 @@ html.lenis.lenis-stopped { overflow: hidden; }
   </div>
 </div>
 
+<!-- Avatar & Nama Modal -->
+<div class="modal-overlay" id="avatar-modal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">Foto &amp; Nama</h3>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="position:relative;width:88px;margin:0 auto 10px;cursor:pointer;" onclick="document.getElementById('avatar-file-input').click()">
+        <div id="avatar-preview-wrap" style="width:88px;height:88px;background:var(--grad-main);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,122,95,0.22);overflow:hidden;">
+          <span id="avatar-preview-letter" style="font-size:34px;font-weight:800;color:#fff;font-family:var(--font-display);"></span>
+          <img id="avatar-preview-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div style="position:absolute;bottom:0;right:0;width:28px;height:28px;background:var(--teal-500);border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-card);">
+          <i data-lucide="camera" style="width:14px;height:14px;color:#fff;"></i>
+        </div>
+      </div>
+      <p class="text-xs text-muted">Ketuk foto untuk mengganti gambar</p>
+      <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="previewAvatarPhoto(event)">
+      <button class="btn btn-xs btn-secondary mt-8" id="avatar-remove-btn" style="display:none;" onclick="removeAvatarPhoto()">
+        <i data-lucide="trash-2" class="icon-sm"></i><span>Hapus Foto</span>
+      </button>
+    </div>
+    <div class="field">
+      <label>Nama Panggilanmu</label>
+      <input class="input" id="avatar-name-input" type="text" placeholder="Nama panggilan..." onkeydown="if(event.key==='Enter')saveAvatarModal()">
+    </div>
+    <button class="btn btn-primary btn-full mt-16" onclick="saveAvatarModal()">Simpan</button>
+    <button class="btn btn-secondary btn-full mt-8" onclick="closeModal('avatar-modal')">Batal</button>
+  </div>
+</div>
+
 <!-- Tx Detail Modal -->
 <div class="modal-overlay" id="tx-detail-modal">
   <div class="modal-sheet">
@@ -1632,7 +1709,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════
-   SAKU v2 — Full Feature Engine (Lucide + v1 Auto-Migration)
+   SAKU v2 | Full Feature Engine (Lucide + v1 Auto-Migration)
    ═══════════════════════════════════════════════════════ */
 
 function renderIcons() {
@@ -1931,14 +2008,43 @@ function showScreen(id) {
   window.sakuAnimateScreen?.(id);
 }
 
+let _planTab = 'rencana';
 function switchPlanWalletTab(tab) {
+  if (tab === _planTab) return;
+  const prev = _planTab;
+  _planTab = tab;
+
   document.getElementById('subtab-rencana').classList.toggle('active', tab === 'rencana');
   document.getElementById('subtab-dompet').classList.toggle('active', tab === 'dompet');
-  document.getElementById('panel-rencana').style.display = tab === 'rencana' ? '' : 'none';
-  document.getElementById('panel-dompet').style.display  = tab === 'dompet' ? 'block' : 'none';
+
+  const goRight = (tab === 'dompet');
+  const panelIn  = document.getElementById('panel-' + tab);
+  const panelOut = document.getElementById('panel-' + prev);
+
+  // Prep incoming panel off-screen
+  panelIn.style.display = '';
+  panelIn.classList.remove('slide-active', 'slide-in-left', 'slide-in-right');
+  panelIn.classList.add(goRight ? 'slide-in-right' : 'slide-in-left');
+
+  // Render content before animating so size is known
   if (tab === 'rencana') renderPlanner();
   if (tab === 'dompet') renderDompet();
   renderIcons();
+
+  // Set outgoing panel to exit
+  panelOut.classList.remove('slide-active');
+  panelOut.classList.add(goRight ? 'slide-out-left' : 'slide-out-right');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      panelIn.classList.remove('slide-in-left', 'slide-in-right');
+      panelIn.classList.add('slide-active');
+      panelOut.addEventListener('transitionend', () => {
+        panelOut.style.display = 'none';
+        panelOut.classList.remove('slide-out-left', 'slide-out-right');
+      }, { once: true });
+    });
+  });
 }
 
 // ── Greeting, Clock, Kurs ────────────────────────────────
@@ -2792,9 +2898,23 @@ function setTxType(type) {
   document.getElementById('tab-in').classList.toggle('active', type === 'income');
   document.getElementById('tab-transfer').classList.toggle('active', type === 'transfer');
 
-  document.getElementById('out-plan-fields').style.display   = type === 'out' ? 'flex' : 'none';
-  document.getElementById('in-cat-field').style.display      = type === 'income' ? 'flex' : 'none';
-  document.getElementById('transfer-to-field').style.display = type === 'transfer' ? 'flex' : 'none';
+  const typeFields = {
+    'out': 'out-plan-fields',
+    'income': 'in-cat-field',
+    'transfer': 'transfer-to-field'
+  };
+  Object.entries(typeFields).forEach(([t, id]) => {
+    const el = document.getElementById(id);
+    if (t === type) {
+      el.style.display = 'flex';
+      el.classList.remove('fade-out');
+      el.classList.add('fade-in');
+      setTimeout(() => el.classList.remove('fade-in'), 300);
+    } else {
+      el.classList.add('fade-out');
+      setTimeout(() => { el.style.display = 'none'; el.classList.remove('fade-out'); }, 180);
+    }
+  });
   if (type === 'transfer' && state.wallets.length <= 1) {
     toast('Tambahkan minimal 2 dompet untuk melakukan transfer!');
   }
@@ -3042,8 +3162,8 @@ function renderHome() {
   remEl.className = 'num text-sm font-bold ' + (remPlan < 0 ? 'text-red' : 'text-green');
 
   const healthEl = document.getElementById('home-health-badge');
-  healthEl.textContent = remainingFree < 0 ? 'Defisit' : remainingFree === 0 ? 'Stabil' : 'Sehat';
-  healthEl.className = 'font-bold ' + (remainingFree < 0 ? 'text-red' : remainingFree === 0 ? 'text-muted' : 'text-green');
+  healthEl.textContent = remPlan < 0 ? 'Terlampaui' : remPlan === 0 ? 'Pas Batas' : 'Sehat';
+  healthEl.className = 'font-bold ' + (remPlan < 0 ? 'text-red' : remPlan === 0 ? 'text-amber' : 'text-green');
 
   const recent = [...state.transactions]
     .sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : String(b.id).localeCompare(String(a.id)))
@@ -3213,10 +3333,10 @@ function showTxDetail(id) {
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;font-size:13px;">
       <div class="flex-between"><span class="text-muted">Tanggal</span><span class="font-bold">${fmtDate(t.date)}</span></div>
       <div class="divider"></div>
-      <div class="flex-between"><span class="text-muted">${isTrf ? 'Dari Dompet' : 'Dompet'}</span><span class="font-bold">${escapeHTML(wallet?.name || '—')}</span></div>
-      ${isTrf ? `<div class="divider"></div><div class="flex-between"><span class="text-muted">Ke Dompet</span><span class="font-bold">${escapeHTML(toWallet?.name || '—')}</span></div>` : ''}
+      <div class="flex-between"><span class="text-muted">${isTrf ? 'Dari Dompet' : 'Dompet'}</span><span class="font-bold">${escapeHTML(wallet?.name || '-')}</span></div>
+      ${isTrf ? `<div class="divider"></div><div class="flex-between"><span class="text-muted">Ke Dompet</span><span class="font-bold">${escapeHTML(toWallet?.name || '-')}</span></div>` : ''}
       <div class="divider"></div>
-      <div class="flex-between"><span class="text-muted">Keterangan</span><span class="font-bold">${escapeHTML(t.desc || '—')}</span></div>
+      <div class="flex-between"><span class="text-muted">Keterangan</span><span class="font-bold">${escapeHTML(t.desc || '-')}</span></div>
     </div>
     <div style="display:flex;gap:8px;">
       ${!isTrf ? `<button class="btn btn-secondary" style="flex:1;" onclick="openEditTxModal('${t.id}')"><i data-lucide="pencil" class="icon-sm"></i><span>Edit</span></button>` : ''}
@@ -3499,9 +3619,21 @@ function renderHistoryList() {
   const slice = filtered.slice((txPage - 1) * TX_PER_PAGE, txPage * TX_PER_PAGE);
 
   const listEl = document.getElementById('stat-tx-list');
-  listEl.innerHTML = slice.length === 0
-    ? `<div class="empty-state">Tidak ada transaksi yang cocok dengan filter.</div>`
-    : slice.map(txItemHTML).join('');
+  if (slice.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">Tidak ada transaksi yang cocok dengan filter.</div>`;
+  } else {
+    let html = '';
+    let lastDate = null;
+    for (const t of slice) {
+      if (t.date !== lastDate) {
+        const dLabel = new Date(t.date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        html += `<div class="tx-date-divider"><span>${dLabel}</span></div>`;
+        lastDate = t.date;
+      }
+      html += txItemHTML(t);
+    }
+    listEl.innerHTML = html;
+  }
 
   const pagEl = document.getElementById('pagination');
   if (totalPages <= 1) {
@@ -3545,7 +3677,7 @@ function printVariancePDF() {
   if (!win) { toast('Izinkan popup browser untuk print PDF!'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rencana vs Kenyataan - ${monthName}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f7a5f;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}</style>
-    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku — Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Rencana vs Kenyataan — ${escapeHTML(monthName)}</h2>
+    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku: Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Rencana vs Kenyataan: ${escapeHTML(monthName)}</h2>
     <p>Total Rencana: <b>${fmt(totalPlan)}</b> | Realisasi: <b>${fmt(totalSpent)}</b> | Sisa: <b>${fmtSigned(totalPlan - totalSpent)}</b></p>
     <table><thead><tr><th>Pos</th><th style="text-align:right">Rencana</th><th style="text-align:right">Realisasi</th><th style="text-align:right">Sisa</th><th style="text-align:center">Status</th></tr></thead><tbody>${rows}</tbody></table>
     <script>window.onload = function(){ window.focus(); window.print(); };<\/script>
@@ -3619,7 +3751,7 @@ function printHistoryPDF() {
   if (!win) { toast('Izinkan popup browser untuk print PDF!'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Riwayat Transaksi ${escapeHTML(ym || 'Semua Waktu')}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0d5c47;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}</style>
-    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku — Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Riwayat Transaksi — ${escapeHTML(ym || 'Semua Waktu')}</h2>
+    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku: Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Riwayat Transaksi: ${escapeHTML(ym || 'Semua Waktu')}</h2>
     <p>Total Masuk: <b>${fmt(totalIn)}</b> | Total Keluar: <b>${fmt(totalOut)}</b></p>
     <table><thead><tr><th>#</th><th>Tanggal</th><th>Tipe</th><th>Keterangan</th><th>Detail</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${rows}</tbody></table>
     <script>window.onload = function(){ window.focus(); window.print(); };<\/script>
@@ -3628,12 +3760,95 @@ function printHistoryPDF() {
 }
 
 // ── Pengaturan, Theme, Backup & Restore (v1 + v2 Compatible) ──
+// ── Avatar Photo Functions ───────────────────────────────
+let _avatarPhotoDataUrl = null;
+
+function openAvatarModal() {
+  const img = document.getElementById('avatar-preview-img');
+  const letter = document.getElementById('avatar-preview-letter');
+  const removeBtn = document.getElementById('avatar-remove-btn');
+  const stored = state.avatarPhoto || null;
+  if (stored) {
+    img.src = stored;
+    img.style.display = 'block';
+    letter.style.display = 'none';
+    removeBtn.style.display = 'inline-flex';
+    _avatarPhotoDataUrl = stored;
+  } else {
+    img.style.display = 'none';
+    img.src = '';
+    letter.textContent = (state.user || 'U')[0].toUpperCase();
+    letter.style.display = 'block';
+    removeBtn.style.display = 'none';
+    _avatarPhotoDataUrl = null;
+  }
+  document.getElementById('avatar-name-input').value = state.user || '';
+  document.getElementById('avatar-modal').classList.add('open');
+  syncScrollLock();
+  renderIcons();
+}
+
+function previewAvatarPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { toast('Foto maksimal 2 MB ya!'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    _avatarPhotoDataUrl = ev.target.result;
+    const img = document.getElementById('avatar-preview-img');
+    const letter = document.getElementById('avatar-preview-letter');
+    img.src = _avatarPhotoDataUrl;
+    img.style.display = 'block';
+    letter.style.display = 'none';
+    document.getElementById('avatar-remove-btn').style.display = 'inline-flex';
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function removeAvatarPhoto() {
+  _avatarPhotoDataUrl = null;
+  const img = document.getElementById('avatar-preview-img');
+  const letter = document.getElementById('avatar-preview-letter');
+  img.style.display = 'none';
+  img.src = '';
+  letter.textContent = (document.getElementById('avatar-name-input').value || state.user || 'U')[0].toUpperCase();
+  letter.style.display = 'block';
+  document.getElementById('avatar-remove-btn').style.display = 'none';
+}
+
+function saveAvatarModal() {
+  const name = document.getElementById('avatar-name-input').value.trim();
+  if (!name) { toast('Masukkan namamu dulu!'); return; }
+  state.user = name;
+  if (_avatarPhotoDataUrl) {
+    state.avatarPhoto = _avatarPhotoDataUrl;
+  } else {
+    delete state.avatarPhoto;
+  }
+  saveState();
+  closeModal('avatar-modal');
+  renderPengaturan();
+  updateGreeting();
+  toast('Profil berhasil disimpan!');
+}
+
 function renderPengaturan() {
-  const name = state.user || '—';
+  const name = state.user || 'Pengguna';
   document.getElementById('set-name').textContent = name;
-  document.getElementById('set-name-preview').textContent = name;
-  document.getElementById('set-avatar').textContent = name[0]?.toUpperCase() || '?';
+  const avatarLetterEl = document.getElementById('set-avatar');
+  const avatarImgEl    = document.getElementById('set-avatar-img');
+  if (state.avatarPhoto) {
+    avatarLetterEl.style.display = 'none';
+    avatarImgEl.src = state.avatarPhoto;
+    avatarImgEl.style.display = 'block';
+  } else {
+    avatarLetterEl.style.display = 'block';
+    avatarLetterEl.textContent = name[0]?.toUpperCase() || '?';
+    avatarImgEl.style.display = 'none';
+  }
   syncThemeUI(state.theme || 'light');
+  renderIcons();
 }
 
 function openNameModal() {
@@ -3669,7 +3884,29 @@ function setTheme(val) {
 }
 
 function exportData() {
-  const snapshot = Object.assign({}, state, { _backup_time: new Date().toISOString() });
+  // Build a rich snapshot with human-readable metadata for AI analysis
+  const wibMonth = getWIBMonthString();
+  const monthTxs = state.transactions.filter(t => monthKey(t.date) === wibMonth);
+  const totalOut = monthTxs.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+  const totalIn  = monthTxs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const totalBalance = state.wallets.reduce((s,w)=>s+w.balance,0);
+  const { totalAllocated } = getPlanTotals();
+  const snapshot = Object.assign({}, state, {
+    _backup_time: new Date().toISOString(),
+    _backup_month: wibMonth,
+    _summary: {
+      bulan_aktif: wibMonth,
+      total_saldo_semua_dompet: totalBalance,
+      pemasukan_bulan_ini: totalIn,
+      pengeluaran_bulan_ini: totalOut,
+      rencana_anggaran_bulanan: state.income || 0,
+      total_alokasi_pos: totalAllocated,
+      sisa_realisasi_vs_alokasi: totalAllocated - totalOut,
+      jumlah_transaksi: state.transactions.length,
+      jumlah_dompet: state.wallets.length,
+      jumlah_kategori: state.categories.length
+    }
+  });
   const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
