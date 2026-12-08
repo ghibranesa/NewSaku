@@ -33,27 +33,29 @@
 
   --grad-main: linear-gradient(135deg, #12a87f 0%, #0f7a5f 55%, #0d5c47 100%);
   --grad-add:  linear-gradient(135deg, #2dcfa0 0%, #0f7a5f 100%);
-  --grad-card: linear-gradient(135deg, #0d5c47 0%, #0a3d2e 60%, #061e17 100%);
+  --grad-card: linear-gradient(135deg, rgba(13, 92, 71, 0.90) 0%, rgba(10, 61, 46, 0.86) 60%, rgba(6, 30, 23, 0.92) 100%);
 
-  --bg:        #e8f5ee;
-  --bg-glass:  rgba(255, 255, 255, 0.64);
-  --bg-glass-strong: rgba(255, 255, 255, 0.84);
-  --bg-input:  rgba(232, 243, 236, 0.85);
-  --bg-muted:  rgba(13, 92, 71, 0.06);
+  --bg:        #eef3f1;
+  --bg-glass:  rgba(255, 255, 255, 0.46);
+  --bg-glass-strong: rgba(255, 255, 255, 0.70);
+  --bg-input:  rgba(255, 255, 255, 0.58);
+  --bg-muted:  rgba(15, 23, 42, 0.05);
 
-  --border:    rgba(200, 224, 210, 0.65);
-  --border-md: rgba(15, 122, 95, 0.25);
+  --border:    rgba(255, 255, 255, 0.75);
+  --border-md: rgba(15, 122, 95, 0.24);
+  --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 10px 34px rgba(15, 23, 42, 0.08);
 
-  --text-1: #0d1e14;
-  --text-2: #2d4e3e;
-  --text-3: #5a7a6a;
-  --text-4: #8aaa9a;
+  --text-1: #0f172a;
+  --text-2: #334155;
+  --text-3: #64748b;
+  --text-4: #94a3b8;
 
-  --green:  #10b981;
-  --red:    #ef4444;
-  --amber:  #f59e0b;
-  --blue:   #3b82f6;
-  --indigo: #6366f1;
+  --green:  #059669;
+  --red:    #dc2626;
+  --amber:  #d97706;
+  --blue:   #2563eb;
+  --indigo: #4f46e5;
 
   --r-sm: 10px;
   --r-md: 14px;
@@ -66,17 +68,24 @@
 }
 
 :root[data-theme="dark"] {
-  --bg:        #081410;
-  --bg-glass:  rgba(15, 31, 26, 0.72);
-  --bg-glass-strong: rgba(19, 38, 32, 0.90);
-  --bg-input:  rgba(22, 44, 37, 0.85);
-  --bg-muted:  rgba(45, 207, 160, 0.08);
-  --border:    rgba(45, 207, 160, 0.16);
-  --border-md: rgba(45, 207, 160, 0.32);
-  --text-1:    #ecfdf5;
+  --bg:        #0b0f14;
+  --bg-glass:  rgba(22, 29, 38, 0.50);
+  --bg-glass-strong: rgba(28, 37, 48, 0.74);
+  --bg-input:  rgba(24, 32, 42, 0.64);
+  --bg-muted:  rgba(148, 163, 184, 0.08);
+  --border:    rgba(255, 255, 255, 0.14);
+  --border-md: rgba(45, 207, 160, 0.30);
+  --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.42);
+  --text-1:    #f1f5f9;
   --text-2:    #cbd5e1;
   --text-3:    #94a3b8;
   --text-4:    #64748b;
+  --green:     #10b981;
+  --red:       #ef4444;
+  --amber:     #f59e0b;
+  --blue:      #3b82f6;
+  --indigo:    #6366f1;
   color-scheme: dark;
 }
 
@@ -87,14 +96,24 @@ body {
   font-family: var(--font-body);
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 75% 55% at 0% 0%, rgba(13, 92, 71, 0.14) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 70% at 100% 100%, rgba(45, 207, 160, 0.12) 0%, transparent 55%),
-    radial-gradient(ellipse 45% 40% at 55% 25%, rgba(45, 207, 160, 0.06) 0%, transparent 60%);
+    radial-gradient(circle at 12% 14%, rgba(15, 122, 95, 0.13) 0%, transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.13) 0%, transparent 42%),
+    radial-gradient(circle at 78% 82%, rgba(99, 102, 241, 0.10) 0%, transparent 46%),
+    radial-gradient(circle at 18% 85%, rgba(148, 163, 184, 0.15) 0%, transparent 44%),
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.52) 0%, transparent 58%);
   background-attachment: fixed;
   color: var(--text-1);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+:root[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 14% 16%, rgba(15, 122, 95, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 76% 84%, rgba(99, 102, 241, 0.10) 0%, transparent 46%),
+    radial-gradient(circle at 20% 82%, rgba(30, 41, 59, 0.45) 0%, transparent 45%);
 }
 
 /* Typography Hierarchy: Space Grotesk for Headings & Numbers */
@@ -332,13 +351,13 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 
 /* ── Glassmorphism Cards & Widgets ───────────────────────── */
 .card {
-  background: var(--bg-glass);
-  backdrop-filter: blur(24px) saturate(1.75);
-  -webkit-backdrop-filter: blur(24px) saturate(1.75);
+  background: linear-gradient(145deg, var(--bg-glass-strong) 0%, var(--bg-glass) 100%);
+  backdrop-filter: blur(28px) saturate(1.9);
+  -webkit-backdrop-filter: blur(28px) saturate(1.9);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 18px;
-  box-shadow: 0 8px 30px rgba(13, 92, 71, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
 }
 
 .balance-card {
@@ -399,6 +418,8 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 .field label { font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; }
 .input {
   background: var(--bg-input);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   color: var(--text-1);
@@ -407,7 +428,8 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
   padding: 10px 12px;
   outline: none;
   width: 100%;
-  transition: border-color 0.16s, box-shadow 0.16s;
+  box-shadow: inset 0 1px 2px rgba(13, 92, 71, 0.05);
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
 }
 .input:focus { border-color: var(--teal-500); box-shadow: 0 0 0 3px rgba(15, 122, 95, 0.12); }
 .input:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -424,12 +446,14 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 .divider { height: 1px; background: var(--border); margin: 10px 0; }
 
 .stat-tile {
-  background: var(--bg-glass);
-  backdrop-filter: blur(20px);
+  background: linear-gradient(145deg, var(--bg-glass-strong) 0%, var(--bg-glass) 100%);
+  backdrop-filter: blur(26px) saturate(1.85);
+  -webkit-backdrop-filter: blur(26px) saturate(1.85);
   border-radius: var(--r-md);
   padding: 14px;
   flex: 1;
   border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
 }
 
 .tab-bar { display: flex; background: var(--bg-muted); border-radius: var(--r-md); padding: 4px; gap: 4px; border: 1px solid var(--border); }
@@ -651,7 +675,16 @@ h1, h2, h3, h4, .font-display, .num, .amount-display {
 .setting-title { font-size: 13.5px; font-weight: 700; color: var(--text-1); }
 .setting-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
 
-.plan-cat-card { background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 15px; margin-bottom: 12px; }
+.plan-cat-card {
+  background: linear-gradient(145deg, var(--bg-glass-strong) 0%, var(--bg-glass) 100%);
+  backdrop-filter: blur(26px) saturate(1.85);
+  -webkit-backdrop-filter: blur(26px) saturate(1.85);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
 .plan-item-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
 .plan-item-row:last-child { border-bottom: none; }
 .inline-input { background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--text-1); font-family: var(--font-body); padding: 5px 7px; width: 100%; }
@@ -1070,8 +1103,8 @@ html.lenis.lenis-stopped { overflow: hidden; }
             </div>
           </div>
 
-          <div class="flex-between" style="margin-bottom:10px;">
-            <p class="section-title" style="margin-bottom:0;">Kategori & Pos Anggaran</p>
+          <div class="flex-between gap-12" style="margin:18px 0 18px;flex-wrap:wrap;">
+            <p class="section-title" style="margin-bottom:0;line-height:1.35;">Kategori & Pos Anggaran</p>
             <button id="btn-add-plan-cat" class="btn btn-xs btn-primary" onclick="addPlanCategory()">
               <i data-lucide="plus" class="icon-sm"></i>
               <span>Kategori Baru</span>
@@ -1349,7 +1382,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
             </div>
           </div>
 
-          <div class="card" style="padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
+          <div class="card" style="padding:12px;margin-bottom:8px !important;display:flex;flex-direction:column;gap:8px;">
             <div style="position:relative;">
               <input type="text" id="history-search" class="input" placeholder="Cari keterangan, pos, kategori, dompet..." style="font-size:12px;padding:8px 10px;" oninput="goPage(1)">
             </div>
@@ -1366,7 +1399,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
             </div>
           </div>
 
-          <div class="card" style="padding:4px 16px;" id="stat-tx-list"></div>
+          <div class="card" style="padding:4px 16px;margin-top:8px !important;" id="stat-tx-list"></div>
           <div id="pagination" style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;"></div>
         </div>
       </div>
@@ -3935,104 +3968,67 @@ function importData(e, fromOnboard = false) {
       }
       // Support restore dari format Saku lama v1 (expenses) maupun v2 (transactions)
       if (Array.isArray(parsed.expenses) && !Array.isArray(parsed.transactions)) {
-        if (!confirm('Terdeteksi file backup Saku lama (v1). Migrasi dan timpa data sekarang?')) return;
-        state = convertV1ToV2(parsed, JSON.parse(JSON.stringify(defaultState)));
-        if (!state.user) state.user = 'Pengguna Saku';
-        toast('Backup Saku lama (v1) berhasil dimigrasi & direstore!');
-      } else if (Array.isArray(parsed.transactions) || Array.isArray(parsed.wallets)) {
-        if (!confirm('Restore data dari backup ini? Data sekarang akan ditimpa.')) return;
-        delete parsed._backup_time;
-        const nextState = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
-        if (!Array.isArray(nextState.categories) || !nextState.categories.length) {
-          nextState.categories = JSON.parse(JSON.stringify(defaultState.categories));
-        }
-        if (!Array.isArray(nextState.wallets) || !nextState.wallets.length) {
-          nextState.wallets = JSON.parse(JSON.stringify(defaultState.wallets));
-        }
-        if (!Array.isArray(nextState.transactions)) nextState.transactions = [];
-        if (!nextState.user) nextState.user = 'Pengguna Saku';
-        state = nextState;
-        toast('Backup Saku v2 berhasil direstore!');
+        if (!confirm('Terdeteksi file backup Saku lama (v1). Migrasi dan pulihkan ke Saku v2?')) return;
+        const migrated = convertV1ToV2(parsed, JSON.parse(JSON.stringify(defaultState)));
+        migrated.user = parsed.user || state.user || 'Pengguna';
+        state = migrated;
+      } else if (Array.isArray(parsed.transactions) || Array.isArray(parsed.categories)) {
+        if (!confirm('Data saat ini akan diganti dengan data dari file backup. Lanjutkan?')) return;
+        state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        if (!state.user) state.user = 'Pengguna';
       } else {
-        toast('Format file JSON tidak dikenali!');
+        toast('File backup tidak dikenali oleh Saku!');
         return;
       }
+
       saveState();
       setTheme(state.theme || 'light');
-      renderHome();
-      renderPlanner();
-      renderDompet();
-      renderPengaturan();
-
-      if (fromOnboard && state.user) {
-        const ob = document.getElementById('onboarding');
-        if (ob) {
-          ob.classList.add('hidden');
-          setTimeout(() => { ob.style.display = 'none'; }, 300);
-        }
+      if (fromOnboard) {
+        document.getElementById('onboarding').classList.add('hidden');
       }
+      renderHome();
+      renderPengaturan();
+      toast('Data berhasil dipulihkan!');
     } catch (_) {
-      toast('File rusak atau tidak valid!');
+      toast('Gagal membaca file JSON!');
     }
+    e.target.value = '';
   };
   reader.readAsText(file);
-  e.target.value = '';
-}
-
-function confirmReset() {
-  if (!confirm('Yakin hapus semua rencana, dompet, dan riwayat transaksi?')) return;
-  const keepUser = state.user;
-  const keepTheme = state.theme;
-  state = JSON.parse(JSON.stringify(defaultState));
-  state.user = keepUser;
-  state.theme = keepTheme;
-  saveState();
-  renderHome();
-  renderPlanner();
-  renderDompet();
-  toast('Semua data berhasil direset!');
-}
-
-function finishOnboard() {
-  const name = document.getElementById('onboard-name').value.trim();
-  if (!name) { toast('Masukkan namamu dulu!'); return; }
-  state.user = name;
-  saveState();
-  document.getElementById('onboarding').classList.add('hidden');
-  setTimeout(() => { document.getElementById('onboarding').style.display = 'none'; }, 300);
-  renderHome();
 }
 
 function importDataFromOnboard(e) {
   importData(e, true);
 }
 
-// ── Init ─────────────────────────────────────────────────
-(async function init() {
-  await loadState();
-  setTheme(state.theme || 'light');
+function confirmReset() {
+  if (!confirm('Hapus SEMUA data transaksi, rencana, dan dompet? Tidak bisa dibatalkan!')) return;
+  state = JSON.parse(JSON.stringify(defaultState));
+  saveState();
+  setTheme('light');
+  document.getElementById('onboarding').classList.remove('hidden');
+  toast('Semua data telah direset!');
+}
 
-  if (state.user) {
-    document.getElementById('onboarding').style.display = 'none';
-  }
-  document.getElementById('stat-month-select').value = getWIBMonthString();
-  updateClock();
-  fetchKurs();
+// ── Onboarding ───────────────────────────────────────────
+function finishOnboard() {
+  const name = document.getElementById('onboard-name').value.trim();
+  if (!name) { toast('Masukkan namamu dulu!'); return; }
+  state.user = name;
+  saveState();
+  document.getElementById('onboarding').classList.add('hidden');
   renderHome();
-  renderPengaturan();
-  renderIcons();
-})();
+}
 
-// ── PWA Service Worker & Install Prompt ───────────────────
+// ── PWA Install Prompt & Service Worker ──────────────────
 let deferredInstallPrompt = null;
 
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  const banner = document.getElementById('pwa-install-banner');
-  if (banner && !sessionStorage.getItem('pwa_dismissed')) {
-    banner.style.display = 'block';
-    renderIcons();
+  if (!sessionStorage.getItem('pwa_banner_dismissed')) {
+    const banner = document.getElementById('pwa-install-banner');
+    if (banner) { banner.style.display = 'block'; renderIcons(); }
   }
 });
 
@@ -4041,127 +4037,160 @@ async function triggerPWAInstall() {
   deferredInstallPrompt.prompt();
   const { outcome } = await deferredInstallPrompt.userChoice;
   if (outcome === 'accepted') {
-    toast('Saku sedang dipasang ke perangkat...');
+    toast('Saku berhasil dipasang di perangkat!');
   }
   deferredInstallPrompt = null;
-  dismissPWABanner();
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.style.display = 'none';
 }
 
 function dismissPWABanner() {
+  sessionStorage.setItem('pwa_banner_dismissed', '1');
   const banner = document.getElementById('pwa-install-banner');
   if (banner) banner.style.display = 'none';
-  sessionStorage.setItem('pwa_dismissed', '1');
 }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.style.display = 'none';
+});
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        newWorker?.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            toast('Pembaruan Saku tersedia, memuat ulang...');
-            setTimeout(() => window.location.reload(), 1200);
-          }
-        });
-      });
-    }).catch(() => {});
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
-</script>
 
-<script>
-(() => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hasGSAP = !!(window.gsap && window.ScrollTrigger);
-  if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
+// ── Boot ─────────────────────────────────────────────────
+(async function init() {
+  await loadState();
+  setTheme(state.theme || 'light');
 
-  // Progressive enhancement: if CDN libraries are unavailable (for example, offline),
-  // the application continues with normal browser scrolling and its existing transitions.
-  if (!reduceMotion && window.Lenis) {
-    try {
-      const lenis = new Lenis({ duration: 1.0, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.1 });
-      window.__sakuLenis = lenis;
-      if (hasGSAP) {
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add(time => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
-      } else {
-        const raf = time => { lenis.raf(time); requestAnimationFrame(raf); };
-        requestAnimationFrame(raf);
-      }
-      // Pause smooth scrolling while the QRIS overlay is open, then resume on close.
-      const bodyObserver = new MutationObserver(() => {
-        if (document.body.classList.contains('qris-open')) lenis.stop();
-        else lenis.start();
-      });
-      bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    } catch (error) { console.warn('Lenis tidak dapat diinisialisasi:', error); }
+  const statMonthEl = document.getElementById('stat-month-select');
+  if (statMonthEl) statMonthEl.value = getWIBMonthString();
+
+  if (state.user) {
+    document.getElementById('onboarding').classList.add('hidden');
   }
 
-  if (!hasGSAP || reduceMotion) return;
+  updateClock();
+  renderHome();
+  fetchKurs();
+  renderIcons();
+})();
+</script>
+<script>
+// Smooth scrolling (Lenis) + scroll/section animations (GSAP)
+(function(){
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasLenis = typeof window.Lenis === 'function';
+  const hasGsap = typeof window.gsap !== 'undefined';
 
-  window.sakuAnimateScreen = (screenId) => {
+  if (hasGsap && typeof window.ScrollTrigger !== 'undefined') {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+  }
+
+  let lenis = null;
+  if (hasLenis && !reduceMotion) {
+    lenis = new window.Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.4,
+      prevent: (node) => !!(node && node.closest && node.closest('.modal-sheet, .qris-modal-panel'))
+    });
+    window.__sakuLenis = lenis;
+
+    if (hasGsap && typeof window.ScrollTrigger !== 'undefined') {
+      lenis.on('scroll', window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
+  }
+
+  function animateScreen(screenId) {
+    if (!hasGsap || reduceMotion) return;
     const screen = document.getElementById('screen-' + screenId);
     if (!screen) return;
-    const targets = screen.querySelectorAll('.page-header, .card, .section-title, .wallet-list-heading');
-    gsap.killTweensOf(targets);
-    gsap.set(targets, { clearProps: 'all' });
-    gsap.fromTo(targets,
-      { opacity: 0, y: 10 },
-      { opacity: 1, y: 0, duration: 0.32, stagger: 0.03, ease: 'power2.out', clearProps: 'all' }
-    );
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-  };
 
-  // Animate the initially active dashboard after the app has populated its data.
-  window.addEventListener('load', () => {
-    const active = document.querySelector('.screen.active');
-    if (active) window.sakuAnimateScreen(active.id.replace('screen-', ''));
-    ScrollTrigger.refresh();
-  }, { once: true });
-})();
-
-// Mobile glass navigation: sliding active lens + horizontal swipe navigation.
-(() => {
-  const nav = document.getElementById('bottom-nav');
-  if (!nav) return;
-  const ids = ['home', 'dompet', 'catat', 'statistik', 'pengaturan'];
-  const syncLens = (id) => {
-    const index = Math.max(0, ids.indexOf(id));
-    nav.style.setProperty('--nav-index', index);
-    nav.style.setProperty('--nav-indicator-opacity', index === 2 ? '0' : '1');
-    const activeButton = nav.querySelector('.nav-item.active');
-    if (activeButton && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.gsap.fromTo(activeButton, { scale: .92 }, { scale: 1, duration: .38, ease: 'back.out(2)', clearProps: 'transform' });
+    const blocks = screen.querySelectorAll('.balance-card, .card, .stat-tile, .plan-cat-card, .atm-card');
+    if (blocks.length) {
+      window.gsap.killTweensOf(blocks);
+      window.gsap.fromTo(blocks,
+        { opacity: 0, y: 16, scale: 0.992 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.48, stagger: 0.045, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
     }
-  };
-  const originalShowScreen = window.showScreen;
-  if (typeof originalShowScreen === 'function') {
-    window.showScreen = function(id) {
-      originalShowScreen(id);
-      syncLens(id);
-    };
-  }
-  syncLens('home');
 
-  let startX = 0, startY = 0, pointerId = null;
-  nav.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    startX = event.clientX; startY = event.clientY; pointerId = event.pointerId;
-  }, { passive: true });
-  nav.addEventListener('pointerup', (event) => {
-    if (pointerId !== event.pointerId) return;
-    const dx = event.clientX - startX, dy = event.clientY - startY;
-    pointerId = null;
-    if (Math.abs(dx) < 34 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-    const active = ids.findIndex(id => document.getElementById('nav-' + id)?.classList.contains('active'));
-    const next = Math.max(0, Math.min(ids.length - 1, (active < 0 ? 0 : active) + (dx < 0 ? 1 : -1)));
-    if (next !== active) window.showScreen(ids[next]);
-  }, { passive: true });
-  nav.addEventListener('pointercancel', () => { pointerId = null; }, { passive: true });
+    const txRows = screen.querySelectorAll('.tx-item');
+    if (txRows.length) {
+      window.gsap.killTweensOf(txRows);
+      window.gsap.fromTo(txRows,
+        { opacity: 0, x: -10 },
+        { opacity: 1, x: 0, duration: 0.34, stagger: 0.025, ease: 'power2.out', clearProps: 'transform,opacity' }
+      );
+    }
+  }
+
+  window.sakuAnimateScreen = animateScreen;
+
+  // Interactive liquid-glass sliding indicator + drag gesture for mobile bottom-nav
+  const bottomNav = document.getElementById('bottom-nav');
+  if (bottomNav) {
+    const navItems = Array.from(bottomNav.querySelectorAll('.nav-item'));
+    const navIds = ['home', 'dompet', 'catat', 'statistik', 'pengaturan'];
+    const syncNavIndicator = () => {
+      const activeIdx = navItems.findIndex(el => el.classList.contains('active'));
+      if (activeIdx >= 0) {
+        bottomNav.style.setProperty('--nav-index', activeIdx);
+        bottomNav.style.setProperty('--nav-indicator-opacity', activeIdx === 2 ? '0' : '1');
+      }
+    };
+    const navObserver = new MutationObserver(syncNavIndicator);
+    navItems.forEach(item => navObserver.observe(item, { attributes: true, attributeFilter: ['class'] }));
+    syncNavIndicator();
+
+    let dragging = false, startX = 0, lastIdx = -1;
+    bottomNav.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      startX = e.clientX;
+      lastIdx = navItems.findIndex(el => el.classList.contains('active'));
+    });
+    bottomNav.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const rect = bottomNav.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(0.999, (e.clientX - rect.left - 8) / Math.max(1, rect.width - 16)));
+      const idx = Math.floor(rel * navItems.length);
+      bottomNav.style.setProperty('--nav-index', idx);
+      bottomNav.style.setProperty('--nav-indicator-opacity', idx === 2 ? '0' : '1');
+      if (idx !== lastIdx && Math.abs(e.clientX - startX) > 12) {
+        lastIdx = idx;
+        if (navigator.vibrate) navigator.vibrate(6);
+      }
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      const moved = Math.abs(e.clientX - startX);
+      dragging = false;
+      if (moved > 12 && lastIdx >= 0 && navIds[lastIdx]) {
+        window.showScreen?.(navIds[lastIdx]);
+      } else {
+        syncNavIndicator();
+      }
+    };
+    bottomNav.addEventListener('pointerup', endDrag);
+    bottomNav.addEventListener('pointercancel', endDrag);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => animateScreen('home'), 90);
+  });
 })();
 </script>
-
 </body>
 </html>
