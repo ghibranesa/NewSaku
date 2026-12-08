@@ -1167,9 +1167,8 @@ html.lenis.lenis-stopped { overflow: hidden; }
             <div id="wallet-list" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
         </div>
-      </div>
-      </div>
       </div><!-- /plan-tab-wrap -->
+    </div><!-- /#screen-dompet -->
 
     <!-- ══ SCREEN 3: CATAT TRANSAKSI ════════════════════════ -->
     <div id="screen-catat" class="screen">
@@ -1297,7 +1296,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       </div>
 
 <!-- Summary Bulan Terpilih -->
-      <div style="display:flex;gap:10px;">
+      <div class="mt-12" style="display:flex;gap:10px;">
         <div class="stat-tile">
           <div class="flex-between">
             <p class="text-xs text-muted">Total Keluar</p>
@@ -1687,6 +1686,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       <div class="divider"></div>
       <div class="developer-contact"><p class="font-bold">Hubungi Developer</p><p class="text-xs text-muted mt-4">Punya saran fitur atau menemukan kendala? Hubungi langsung:</p><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><a href="https://wa.me/6285647353584" target="_blank" rel="noopener" class="btn btn-xs btn-primary" style="text-decoration:none;flex:1;"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M16.2 14.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.8-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.8-1.1-.7-.6-1.1-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.3-.5-.3h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 4 3.4.6.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.1-.2-.1-.4-.2z"/></svg><span>WhatsApp</span></a><a href="https://instagram.com/ghibraines" target="_blank" rel="noopener" class="btn btn-xs btn-secondary" style="text-decoration:none;flex:1;"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg><span>Instagram</span></a></div></div>
       <div class="developer-support"><p class="font-bold text-teal">Traktir Developer Ngopi</p><p class="text-xs text-muted mt-4">Dukungan seikhlasnya melalui QRIS:</p><button type="button" class="qris-preview" onclick="openQrisModal()" aria-label="Perbesar QRIS developer"><img src="assets/qris.png" alt="QRIS Developer"><span><i data-lucide="maximize-2" class="icon-sm"></i> Ketuk untuk memperbesar</span></button></div>
+    </div>
     <button class="btn btn-primary btn-full mt-12" onclick="closeModal('manual-modal')">Paham, Siap Mulai</button>
   </div>
 </div>
@@ -1992,9 +1992,13 @@ function showScreen(id) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.side-nav-btn').forEach(n => n.classList.remove('active'));
 
-  document.getElementById('screen-' + id).classList.add('active');
+  const targetScreen = document.getElementById('screen-' + id);
+  if (targetScreen) targetScreen.classList.add('active');
   document.getElementById('nav-' + id)?.classList.add('active');
   document.getElementById('snav-' + id)?.classList.add('active');
+
+  if (window.__sakuLenis) window.__sakuLenis.scrollTo(0, { immediate: true });
+  else window.scrollTo(0, 0);
 
   if (id === 'home')       renderHome();
   if (id === 'dompet')     { renderPlanner(); renderDompet(); }
@@ -2002,8 +2006,6 @@ function showScreen(id) {
   if (id === 'statistik')  renderStatistik();
   if (id === 'pengaturan') renderPengaturan();
 
-  if (window.__sakuLenis) window.__sakuLenis.scrollTo(0, { duration: 0.75 });
-  else window.scrollTo({ top: 0, behavior: 'smooth' });
   renderIcons();
   window.sakuAnimateScreen?.(id);
 }
@@ -4104,11 +4106,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (!screen) return;
     const targets = screen.querySelectorAll('.page-header, .card, .section-title, .wallet-list-heading');
     gsap.killTweensOf(targets);
-    // Reset dulu agar elemen tidak terjebak invisible jika animasi sebelumnya di-interrupt
     gsap.set(targets, { clearProps: 'all' });
     gsap.fromTo(targets,
-      { autoAlpha: 0, y: 16 },
-      { autoAlpha: 1, y: 0, duration: 0.48, stagger: 0.045, ease: 'power2.out', clearProps: 'all' }
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.32, stagger: 0.03, ease: 'power2.out', clearProps: 'all' }
     );
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
