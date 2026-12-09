@@ -1756,9 +1756,8 @@ function escapeHTML(s) {
 }
 
 function getWIBDateString() {
-  const now = new Date();
-  const wibTime = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
-  return wibTime.toISOString().split('T')[0];
+  // WIB = UTC+7. Geser waktu +7 jam lalu baca field UTC-nya (benar di zona waktu perangkat mana pun).
+  return new Date(Date.now() + 7 * 3600000).toISOString().split('T')[0];
 }
 
 function getWIBMonthString() {
@@ -3439,6 +3438,11 @@ function saveEditedTx() {
   if (idx === -1) return;
   const oldTx = state.transactions[idx];
 
+  // Validasi pos SEBELUM saldo dompet diubah, supaya saldo tidak bergeser saat validasi gagal.
+  const catId  = type === 'out' ? document.getElementById('edit-tx-plan-cat').value : '';
+  const itemId = type === 'out' ? document.getElementById('edit-tx-plan-item').value : '';
+  if (type === 'out' && (!catId || !itemId)) { toast('Pilih pos pengeluaran!'); return; }
+
   const oldW = state.wallets.find(w => w.id === oldTx.walletId);
   if (oldW) oldW.balance += (oldTx.type === 'income' ? -oldTx.amount : oldTx.amount);
 
@@ -3446,9 +3450,6 @@ function saveEditedTx() {
   if (newW) newW.balance += (type === 'income' ? newAmount : -newAmount);
 
   if (type === 'out') {
-    const catId  = document.getElementById('edit-tx-plan-cat').value;
-    const itemId = document.getElementById('edit-tx-plan-item').value;
-    if (!catId || !itemId) { toast('Pilih pos pengeluaran!'); return; }
     state.transactions[idx] = { id, type: 'out', date, catId, itemId, walletId: newWalletId, desc, amount: newAmount };
   } else {
     const inCat = document.getElementById('edit-tx-in-cat').value;
