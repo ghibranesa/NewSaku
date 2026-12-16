@@ -12,13 +12,18 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Lucide Icons: muat lokal dulu, fallback ke CDN jika dibuka standalone -->
 <script src="lucide.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@latest';s.onload=function(){if(window.lucide)window.lucide.createIcons();};document.head.appendChild(s);"></script>
 
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/space-grotesk-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 /* ═══════════════════════════════════════════════════════════
    SAKU v2 | Glassmorphism & Responsive Multi-Layout System
    Palet: Mint & Teal (Saku v1) | Font: Space Grotesk + Inter
@@ -844,6 +849,21 @@ html.lenis.lenis-stopped { overflow: hidden; }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+/* ── Performa mobile: blur dimatikan di elemen yang hanya menimpa latar gradasi polos ──
+   (kartu, tile, input) dan di elemen yang sedang tidak tampil (modal tertutup).
+   Blur pada #bottom-nav dan modal yang terbuka tetap dipertahankan. Desktop tidak berubah. */
+@media (max-width:767px) {
+  .card, .stat-tile, .plan-cat-card, .input, .atm-bal-pill,
+  #bottom-nav::before {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .modal-overlay:not(.open),
+  .modal-overlay:not(.open) .modal-sheet {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 </style>
 </head>
 <body>
@@ -859,7 +879,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       <span>100% Offline &amp; Privasi Terjaga</span>
     </div>
 
-    <img src="assets/logo.png" alt="Logo Saku" style="width:84px;height:84px;object-fit:contain;margin:0 auto 16px;display:block;">
+    <img src="assets/logo-256.png" alt="Logo Saku" style="width:84px;height:84px;object-fit:contain;margin:0 auto 16px;display:block;">
     
     <h1 style="font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-0.02em;">
       Selamat datang di <span style="color:var(--teal-500)">Saku</span>
@@ -898,7 +918,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
   <!-- DESKTOP SIDEBAR NAVIGATION (>= 768px) -->
   <aside id="desktop-sidebar">
     <div style="display:flex;align-items:center;gap:10px;padding:6px 10px 14px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-      <img src="assets/logo.png" alt="Logo Saku" style="width:36px;height:36px;border-radius:10px;object-fit:cover;background:var(--teal-500);" onerror="this.style.display='none'">
+      <img src="assets/logo-256.png" alt="Logo Saku" style="width:36px;height:36px;border-radius:10px;object-fit:cover;background:var(--teal-500);" onerror="this.style.display='none'">
       <div>
         <div class="font-display" style="font-weight:800;font-size:17px;letter-spacing:-0.02em;color:var(--text-1);">Saku</div>
         <div class="text-xs text-muted">Personal Finance</div>
@@ -942,7 +962,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       <div style="padding:4px 0 10px;display:flex;flex-direction:column;gap:10px;">
         <div class="flex-between" style="gap:10px;">
           <div style="display:flex;align-items:center;gap:11px;min-width:0;flex:1;">
-            <img src="assets/logo.png" alt="Saku" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(13,92,71,0.16);border:1px solid var(--border);flex-shrink:0;">
+            <img src="assets/logo-256.png" alt="Saku" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(13,92,71,0.16);border:1px solid var(--border);flex-shrink:0;">
             <div style="min-width:0;">
               <p id="greeting-time" class="text-xs font-semibold text-muted"></p>
               <h2 id="greeting-name" style="font-size:20px;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></h2>
@@ -966,7 +986,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
       <div id="pwa-install-banner" class="card" style="display:none;margin-bottom:14px;background:rgba(15,122,95,0.10);border-color:rgba(15,122,95,0.32);padding:12px 14px;">
         <div class="flex-between gap-10">
           <div style="display:flex;align-items:center;gap:10px;">
-            <img src="assets/logo.png" alt="Saku" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 3px 10px rgba(13,92,71,0.18);">
+            <img src="assets/logo-256.png" alt="Saku" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 3px 10px rgba(13,92,71,0.18);">
             <div>
               <p class="text-sm font-bold">Pasang Saku di Perangkat</p>
               <p class="text-xs text-muted">Akses lebih cepat & 100% bisa dibuka tanpa internet</p>
@@ -989,7 +1009,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
             <div class="flex-between">
               <p style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(45,207,160,0.85);">Total Saldo Semua Dompet</p>
               <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.10);padding:4px 9px 4px 5px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);">
-                <img src="assets/logo.png" alt="Saku" style="width:18px;height:18px;border-radius:5px;object-fit:cover;">
+                <img src="assets/logo-256.png" alt="Saku" style="width:18px;height:18px;border-radius:5px;object-fit:cover;">
                 <span class="font-display" style="font-size:11px;font-weight:700;color:#fff;letter-spacing:0.02em;">Saku</span>
               </div>
             </div>
@@ -1730,16 +1750,14 @@ html.lenis.lenis-stopped { overflow: hidden; }
   <div class="qris-modal-panel">
     <button type="button" class="qris-close" onclick="closeQrisModal()" aria-label="Tutup QRIS"><i data-lucide="x"></i></button>
     <p class="qris-modal-title">QRIS Developer</p>
-    <img id="qris-full-image" src="assets/qris.png" alt="QRIS Developer ukuran penuh">
+    <img id="qris-full-image" data-src="assets/qris.png" alt="QRIS Developer ukuran penuh">
     <a class="btn btn-primary btn-full" href="assets/qris.png" download="qris-developer-saku.png"><i data-lucide="download" class="icon-sm"></i> Unduh QRIS</a>
     <p class="qris-hint">Pastikan gambar terlihat jelas sebelum dipindai.</p>
   </div>
 </div>
 
 <!-- Motion libraries: progressive enhancement; native scrolling remains available offline. -->
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script defer src="vendor/gsap.min.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════
    SAKU v2 | Full Feature Engine (Lucide + v1 Auto-Migration)
@@ -1938,10 +1956,20 @@ function convertV1ToV2(v1Data, targetState) {
   return targetState;
 }
 
+let _saveTimer = null;
 function saveState() {
+  if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
   idbSet(KEY, state).catch(() => {});
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
 }
+
+function saveStateSoon(ms = 400) {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => { _saveTimer = null; saveState(); }, ms);
+}
+function flushPendingSave() { if (_saveTimer) saveState(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave(); });
+window.addEventListener('pagehide', flushPendingSave);
 
 async function loadState() {
   let loaded = null;
@@ -2007,6 +2035,8 @@ document.querySelectorAll('.modal-sheet').forEach(sheet => {
 function openManualModal() { openModal('manual-modal'); }
 function openQrisModal() {
   const modal = document.getElementById('qris-modal');
+  const qImg = document.getElementById('qris-full-image');
+  if (qImg && !qImg.getAttribute('src')) qImg.setAttribute('src', qImg.dataset.src);
   modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('qris-open'); renderIcons();
 }
@@ -2090,16 +2120,19 @@ function updateGreeting() {
   document.getElementById('greeting-name').textContent = `Halo, ${state.user || 'Pengguna'}!`;
 }
 
+let _lastClock = '';
 function updateClock() {
   const el = document.getElementById('home-clock');
-  if (!el) return;
+  if (!el || document.hidden) return;
   const now = new Date();
   const opts = { timeZone: 'Asia/Jakarta' };
   const tgl = now.toLocaleDateString('id-ID', { ...opts, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   const jam = now.toLocaleTimeString('id-ID', { ...opts, hour: '2-digit', minute: '2-digit' });
-  el.textContent = `${tgl} · ${jam} WIB`;
+  const txt = `${tgl} · ${jam} WIB`;
+  if (txt !== _lastClock) { el.textContent = txt; _lastClock = txt; }
 }
-setInterval(updateClock, 1000);
+(function tickClock() { updateClock(); setTimeout(tickClock, 60000 - (Date.now() % 60000) + 50); })();
+document.addEventListener('visibilitychange', updateClock);
 
 async function fetchKurs() {
   const el = document.getElementById('kurs-display');
@@ -2279,7 +2312,7 @@ function renderPlanDonut() {
 function updatePlanCalculations() {
   state.income = parseCurrency(document.getElementById('plan-income').value);
   state.years = parseFloat(document.getElementById('plan-years').value) || 0;
-  saveState();
+  saveStateSoon();
   renderPlanDonut();
 
   const { totalAllocated, remainingFree } = getPlanTotals();
@@ -2465,13 +2498,13 @@ function updatePlanItemName(catId, itemId, name) {
 function updatePlanItemValue(catId, itemId, val) {
   const c = state.categories.find(x => x.id === catId);
   const i = c?.items.find(x => x.id === itemId);
-  if (i) { i.value = val; saveState(); updatePlanCalculations(); }
+  if (i) { i.value = val; updatePlanCalculations(); }
 }
 
 function updatePlanItemGoal(catId, itemId, field, val) {
   const c = state.categories.find(x => x.id === catId);
   const i = c?.items.find(x => x.id === itemId);
-  if (i) { i[field] = val; saveState(); updatePlanCalculations(); }
+  if (i) { i[field] = val; updatePlanCalculations(); }
 }
 
 // ── Preset Resmi Bank & E-Wallet Indonesia (Offline Vector + Card Theme) ──
@@ -4083,18 +4116,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </script>
 <script>
 // Smooth scrolling (Lenis) + scroll/section animations (GSAP)
+window.addEventListener('DOMContentLoaded', function () {
 (function(){
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hasLenis = typeof window.Lenis === 'function';
   const hasGsap = typeof window.gsap !== 'undefined';
+  // Lenis hanya dipakai di perangkat dengan mouse/trackpad. Di layar sentuh scroll sudah native,
+  // jadi menjalankannya hanya menambah loop animasi yang aktif terus-menerus.
+  const wantsLenis = !reduceMotion && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  if (hasGsap && typeof window.ScrollTrigger !== 'undefined') {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-  }
-
-  let lenis = null;
-  if (hasLenis && !reduceMotion) {
-    lenis = new window.Lenis({
+  function initLenis() {
+    if (typeof window.Lenis !== 'function') return;
+    const lenis = new window.Lenis({
       duration: 1.05,
       smoothWheel: true,
       wheelMultiplier: 1,
@@ -4102,15 +4134,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       prevent: (node) => !!(node && node.closest && node.closest('.modal-sheet, .qris-modal-panel'))
     });
     window.__sakuLenis = lenis;
-
-    if (hasGsap && typeof window.ScrollTrigger !== 'undefined') {
-      lenis.on('scroll', window.ScrollTrigger.update);
+    if (hasGsap) {
       window.gsap.ticker.add((time) => lenis.raf(time * 1000));
       window.gsap.ticker.lagSmoothing(0);
     } else {
       const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
     }
+  }
+  if (wantsLenis) {
+    const ls = document.createElement('script');
+    ls.src = 'vendor/lenis.min.js';
+    ls.onload = initLenis;
+    document.head.appendChild(ls);
   }
 
   function animateScreen(screenId) {
@@ -4188,10 +4224,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     bottomNav.addEventListener('pointercancel', endDrag);
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => animateScreen('home'), 90);
-  });
+  setTimeout(() => animateScreen('home'), 90);
 })();
+});
 </script>
 </body>
 </html>

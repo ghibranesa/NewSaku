@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-pwa-v2';
+const CACHE_NAME = 'saku-pwa-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -6,8 +6,16 @@ const ASSETS_TO_CACHE = [
   './style.css',
   './manifest.json',
   './lucide.js',
-  './chart.js',
+  './vendor/gsap.min.js',
+  './vendor/lenis.min.js',
+  './assets/fonts/inter-latin-400-normal.woff2',
+  './assets/fonts/inter-latin-500-normal.woff2',
+  './assets/fonts/inter-latin-600-normal.woff2',
+  './assets/fonts/inter-latin-700-normal.woff2',
+  './assets/fonts/space-grotesk-latin-600-normal.woff2',
+  './assets/fonts/space-grotesk-latin-700-normal.woff2',
   './assets/logo.png',
+  './assets/logo-256.png',
   './assets/qris.png'
 ];
 
