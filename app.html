@@ -1273,12 +1273,12 @@ html.lenis.lenis-stopped { overflow: hidden; }
 
           <div id="in-cat-field" class="field" style="display:none;">
             <label>Kategori Pemasukan</label>
-            <div class="cat-grid" id="cat-grid-in"></div>
+            <div class="cat-grid" id="cat-grid-in" style="grid-template-columns:repeat(3,1fr);"></div>
           </div>
 
           <div class="field">
-            <label id="tx-wallet-label">Dompet / Sumber Dana</label>
-            <select class="input" id="tx-wallet"></select>
+            <label id="tx-wallet-label">Dibayar dari Dompet</label>
+            <select class="input" id="tx-wallet" onchange="refreshTransferTargets()"></select>
           </div>
 
           <div id="transfer-to-field" class="field" style="display:none;">
@@ -1293,7 +1293,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
 
           <div class="field">
             <label>Keterangan</label>
-            <input class="input" id="tx-note" type="text" placeholder="Contoh: Nasi goreng, Bayar kost, Gaji...">
+            <input class="input" id="tx-note" type="text" placeholder="Contoh: Nasi goreng, Bayar kost...">
           </div>
 
           <button class="btn btn-primary btn-full mt-4" onclick="saveTx()">
@@ -1692,7 +1692,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
         <select class="input" id="edit-tx-in-cat"></select>
       </div>
       <div class="field">
-        <label>Dompet</label>
+        <label id="edit-tx-wallet-label">Dibayar dari Dompet</label>
         <select class="input" id="edit-tx-wallet"></select>
       </div>
       <div class="field">
@@ -1802,11 +1802,12 @@ const fmtDate = d => {
   return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 const monthKey = d => d ? d.substring(0, 7) : '';
+const txSeq = t => Number((String(t.id).match(/\d{10,}/) || [])[0]) || 0;
+const cmpTxDesc = (a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : (txSeq(b) - txSeq(a)) || String(b.id).localeCompare(String(a.id));
 
 const CATS_IN = [
   { id: 'gaji',     label: 'Gaji',     icon: 'briefcase' },
   { id: 'bonus',    label: 'Bonus',    icon: 'gift' },
-  { id: 'transfer', label: 'Transfer', icon: 'arrow-left-right' },
   { id: 'lainnya',  label: 'Lainnya',  icon: 'plus-circle' }
 ];
 
@@ -1971,6 +1972,20 @@ function flushPendingSave() { if (_saveTimer) saveState(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSave(); });
 window.addEventListener('pagehide', flushPendingSave);
 
+function normalizeState() {
+  if (!Array.isArray(state.categories) || state.categories.length === 0) {
+    state.categories = JSON.parse(JSON.stringify(defaultState.categories));
+  }
+  if (!Array.isArray(state.wallets) || state.wallets.length === 0) {
+    state.wallets = JSON.parse(JSON.stringify(defaultState.wallets));
+  }
+  if (!Array.isArray(state.transactions)) state.transactions = [];
+  // Kategori "Transfer" di Pemasukan sudah dihapus: data lama dipindah ke "Lainnya" (nominal & saldo tidak berubah)
+  state.transactions.forEach(t => {
+    if (t && t.type === 'income' && t.inCat === 'transfer') t.inCat = 'lainnya';
+  });
+}
+
 async function loadState() {
   let loaded = null;
   try { loaded = await idbGet(KEY); } catch (_) {}
@@ -1983,13 +1998,7 @@ async function loadState() {
 
   if (loaded) {
     state = Object.assign(JSON.parse(JSON.stringify(defaultState)), loaded);
-    if (!Array.isArray(state.categories) || state.categories.length === 0) {
-      state.categories = JSON.parse(JSON.stringify(defaultState.categories));
-    }
-    if (!Array.isArray(state.wallets) || state.wallets.length === 0) {
-      state.wallets = JSON.parse(JSON.stringify(defaultState.wallets));
-    }
-    if (!Array.isArray(state.transactions)) state.transactions = [];
+    normalizeState();
   } else {
     // Cek apakah pengguna punya data Saku v1 lama di browser
     let legacyV1 = await readLegacyV1FromIDB();
@@ -2872,7 +2881,7 @@ function openWalletModal(id = null) {
 
     document.getElementById('wallet-modal-title').textContent = 'Edit Dompet';
     document.getElementById('wm-name').value = w.name || '';
-    document.getElementById('wm-balance').value = w.balance ? Math.abs(w.balance).toLocaleString('id-ID') : '0';
+    document.getElementById('wm-balance').value = w.balance ? (w.balance < 0 ? '-' : '') + Math.abs(w.balance).toLocaleString('id-ID') : '0';
     document.getElementById('wm-balance').disabled = true;
     document.getElementById('wm-balance-label').textContent = 'Saldo Tersimpan (Terkunci)';
     document.getElementById('wm-balance-hint').innerHTML = 'Saldo dompet tidak bisa diedit langsung. Untuk menambah/mengurangi saldo gunakan menu <b>Catat</b>, atau hapus dompet lalu buat ulang jika salah/lupa.';
@@ -2959,6 +2968,26 @@ function openAddSheet(type) {
   showScreen('catat');
 }
 
+const TX_WALLET_LABEL = { out: 'Dibayar dari Dompet', income: 'Masuk ke Dompet', transfer: 'Dari Dompet (Asal)' };
+const TX_NOTE_PLACEHOLDER = {
+  out: 'Contoh: Nasi goreng, Bayar kost...',
+  income: 'Contoh: Gaji bulan ini, Bonus proyek...',
+  transfer: 'Contoh: Isi saldo GoPay, Tarik tunai...'
+};
+const _fieldTimers = {};
+
+function refreshTransferTargets() {
+  if (currentTxType !== 'transfer') return;
+  const from = document.getElementById('tx-wallet').value;
+  const sel = document.getElementById('tx-wallet-to');
+  const prev = sel.value;
+  const opts = state.wallets.filter(w => w.id !== from);
+  sel.innerHTML = opts.map(w =>
+    `<option value="${w.id}">${escapeHTML(w.name)} (${fmtSigned(w.balance)})</option>`
+  ).join('');
+  if (opts.some(w => w.id === prev)) sel.value = prev;
+}
+
 function setTxType(type) {
   currentTxType = type;
   document.getElementById('tab-out').classList.toggle('active', type === 'out');
@@ -2972,20 +3001,22 @@ function setTxType(type) {
   };
   Object.entries(typeFields).forEach(([t, id]) => {
     const el = document.getElementById(id);
+    clearTimeout(_fieldTimers[id]);
     if (t === type) {
       el.style.display = 'flex';
       el.classList.remove('fade-out');
       el.classList.add('fade-in');
-      setTimeout(() => el.classList.remove('fade-in'), 300);
-    } else {
+      _fieldTimers[id] = setTimeout(() => el.classList.remove('fade-in'), 300);
+    } else if (el.style.display !== 'none') {
       el.classList.add('fade-out');
-      setTimeout(() => { el.style.display = 'none'; el.classList.remove('fade-out'); }, 180);
+      _fieldTimers[id] = setTimeout(() => { el.style.display = 'none'; el.classList.remove('fade-out'); }, 180);
     }
   });
   if (type === 'transfer' && state.wallets.length <= 1) {
     toast('Tambahkan minimal 2 dompet untuk melakukan transfer!');
   }
-  document.getElementById('tx-wallet-label').textContent     = type === 'transfer' ? 'Dari Dompet (Asal)' : 'Dompet / Sumber Dana';
+  document.getElementById('tx-wallet-label').textContent = TX_WALLET_LABEL[type] || TX_WALLET_LABEL.out;
+  document.getElementById('tx-note').placeholder = TX_NOTE_PLACEHOLDER[type] || TX_NOTE_PLACEHOLDER.out;
 
   if (type === 'out') {
     populateTxPlanDropdowns();
@@ -2995,8 +3026,8 @@ function setTxType(type) {
     if (qaWrap) qaWrap.style.display = 'none';
     if (type === 'income') {
       renderInCatGrid();
-    } else if (type === 'transfer' && state.wallets.length > 1) {
-      populateWalletDropdown('tx-wallet-to', state.wallets[1].id);
+    } else if (type === 'transfer') {
+      refreshTransferTargets();
     }
   }
   renderIcons();
@@ -3130,7 +3161,7 @@ function saveTx() {
   const note     = document.getElementById('tx-note').value.trim();
 
   if (amount <= 0) { toast('Masukkan nominal yang valid!'); return; }
-  if (!walletId)   { toast('Pilih dompet sumber dana!'); return; }
+  if (!walletId)   { toast(currentTxType === 'income' ? 'Pilih dompet penerima!' : currentTxType === 'transfer' ? 'Pilih dompet asal!' : 'Pilih dompet pembayaran!'); return; }
   if (!date)       { toast('Pilih tanggal transaksi!'); return; }
 
   const wallet = state.wallets.find(w => w.id === walletId);
@@ -3427,6 +3458,7 @@ function openEditTxModal(id) {
   document.getElementById('edit-tx-note').value = t.desc || '';
   document.getElementById('edit-tx-amount').value = (t.amount || 0).toLocaleString('id-ID');
   populateWalletDropdown('edit-tx-wallet', t.walletId);
+  document.getElementById('edit-tx-wallet-label').textContent = t.type === 'income' ? 'Masuk ke Dompet' : 'Dibayar dari Dompet';
 
   if (t.type === 'out') {
     document.getElementById('edit-out-fields').style.display = 'flex';
@@ -3680,7 +3712,7 @@ function renderHistoryList() {
     });
   }
 
-  filtered.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : String(b.id).localeCompare(String(a.id)));
+  filtered.sort(cmpTxDesc);
   document.getElementById('tx-count-label').textContent = `${filtered.length} transaksi`;
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / TX_PER_PAGE));
@@ -3746,7 +3778,7 @@ function printVariancePDF() {
   if (!win) { toast('Izinkan popup browser untuk print PDF!'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rencana vs Kenyataan - ${monthName}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f7a5f;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}</style>
-    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku: Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Rencana vs Kenyataan: ${escapeHTML(monthName)}</h2>
+    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="${new URL('assets/logo.png', location.href).href}" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku: Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Rencana vs Kenyataan: ${escapeHTML(monthName)}</h2>
     <p>Total Rencana: <b>${fmt(totalPlan)}</b> | Realisasi: <b>${fmt(totalSpent)}</b> | Sisa: <b>${fmtSigned(totalPlan - totalSpent)}</b></p>
     <table><thead><tr><th>Pos</th><th style="text-align:right">Rencana</th><th style="text-align:right">Realisasi</th><th style="text-align:right">Sisa</th><th style="text-align:center">Status</th></tr></thead><tbody>${rows}</tbody></table>
     <script>window.onload = function(){ window.focus(); window.print(); };<\/script>
@@ -3771,7 +3803,7 @@ function getFilteredHistoryTransactions() {
     });
   }
 
-  list.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : String(b.id).localeCompare(String(a.id)));
+  list.sort(cmpTxDesc);
   return { list, selectedMonth, query, typeFilter, catFilter };
 }
 
@@ -3820,7 +3852,7 @@ function printHistoryPDF() {
   if (!win) { toast('Izinkan popup browser untuk print PDF!'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Riwayat Transaksi ${escapeHTML(ym || 'Semua Waktu')}</title>
     <style>body{font-family:Arial,sans-serif;font-size:12px;margin:28px}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0d5c47;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #ddd}</style>
-    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="assets/logo.png" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku: Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Riwayat Transaksi: ${escapeHTML(ym || 'Semua Waktu')}</h2>
+    </head><body><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><img src="${new URL('assets/logo.png', location.href).href}" alt="Logo Saku" style="width:28px;height:28px;border-radius:7px;object-fit:contain;"><strong style="font-size:16px;color:#0d5c47;">Saku: Laporan Keuangan</strong></div><h2 style="margin-top:4px;">Riwayat Transaksi: ${escapeHTML(ym || 'Semua Waktu')}</h2>
     <p>Total Masuk: <b>${fmt(totalIn)}</b> | Total Keluar: <b>${fmt(totalOut)}</b></p>
     <table><thead><tr><th>#</th><th>Tanggal</th><th>Tipe</th><th>Keterangan</th><th>Detail</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${rows}</tbody></table>
     <script>window.onload = function(){ window.focus(); window.print(); };<\/script>
@@ -4010,6 +4042,7 @@ function importData(e, fromOnboard = false) {
         if (!confirm('Data saat ini akan diganti dengan data dari file backup. Lanjutkan?')) return;
         state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
         if (!state.user) state.user = 'Pengguna';
+        normalizeState();
       } else {
         toast('File backup tidak dikenali oleh Saku!');
         return;
@@ -4026,9 +4059,9 @@ function importData(e, fromOnboard = false) {
     } catch (_) {
       toast('Gagal membaca file JSON!');
     }
-    e.target.value = '';
   };
   reader.readAsText(file);
+  e.target.value = '';
 }
 
 function importDataFromOnboard(e) {

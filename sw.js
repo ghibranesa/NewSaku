@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-pwa-v3';
+const CACHE_NAME = 'saku-pwa-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -67,7 +67,7 @@ self.addEventListener('fetch', event => {
         if (event.request.mode === 'navigate') {
           const url = new URL(event.request.url);
           if (url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
-            return caches.match('./index.html') || caches.match('./app.html');
+            return caches.match('./index.html').then(r => r || caches.match('./app.html'));
           }
           return caches.match('./app.html');
         }
