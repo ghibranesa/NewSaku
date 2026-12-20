@@ -2157,6 +2157,13 @@ async function fetchKurs() {
 }
 
 // ── Planner Logic ────────────────────────────────────────
+// Total setoran ke sebuah pos dari transaksi pengeluaran yang dicatat lewat menu Catat
+function savedFromTx(itemId) {
+  return state.transactions
+    .filter(t => t.type === 'out' && t.itemId === itemId)
+    .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+}
+
 function getPlanTotals() {
   let totalAllocated = 0;
   state.categories.forEach(cat => {
@@ -2237,10 +2244,11 @@ function renderPlanner() {
                   oninput="formatInputCurrency(this); updatePlanItemGoal('${cat.id}', '${item.id}', 'target', parseCurrency(this.value))">
               </div>
               <div>
-                <label style="font-size:10px;font-weight:700;color:var(--text-3);display:block;margin-bottom:3px;">SUDAH TERKUMPUL (RP)</label>
+                <label style="font-size:10px;font-weight:700;color:var(--text-3);display:block;margin-bottom:3px;">SALDO AWAL TERKUMPUL (RP)</label>
                 <input class="input num text-xs font-bold text-teal" type="text" placeholder="0" value="${(item.saved || 0) > 0 ? item.saved.toLocaleString('id-ID') : ''}" ${isLocked ? 'disabled' : ''} inputmode="numeric"
                   oninput="formatInputCurrency(this); updatePlanItemGoal('${cat.id}', '${item.id}', 'saved', parseCurrency(this.value))">
               </div>
+              <div class="text-xs text-muted num" style="grid-column:1 / -1;">+ Dari transaksi Catat: <b class="text-teal">${fmt(savedFromTx(item.id))}</b> &middot; Total terkumpul: <b>${fmt((Number(item.saved) || 0) + savedFromTx(item.id))}</b></div>
             </div>
           ` : ''}
         `;
@@ -2355,7 +2363,7 @@ function updatePlanCalculations() {
     cat.items.forEach(item => {
       const monthly = Number(item.value) || 0;
       const target  = Number(item.target) || 0;
-      const saved   = Number(item.saved) || 0;
+      const saved   = (Number(item.saved) || 0) + savedFromTx(item.id);
       if (monthly <= 0 && target <= 0 && saved <= 0) return;
 
       const totalProj = saved + (monthly * months);
